@@ -335,6 +335,26 @@ body {
 	transform: translate(1px, 1px);
 }
 
+@media (max-width: 640px) {
+	.share-fab {
+		left: 50%;
+		right: auto;
+		transform: translate(-50%, 14px) scale(0.86);
+	}
+
+	.share-fab.is-visible {
+		transform: translate(-50%, 0) scale(1);
+	}
+
+	.share-fab.is-visible:hover {
+		transform: translate(calc(-50% - 1px), -1px);
+	}
+
+	.share-fab.is-visible:active {
+		transform: translate(calc(-50% + 1px), 1px);
+	}
+}
+
 /* Gallery Grid */
 .gallery-section {
 	flex: 1;
@@ -770,7 +790,7 @@ body {
 .privacy-banner-inner {
 	max-width: 720px;
 	margin: 0 auto;
-	padding: 2rem clamp(1.25rem, 3vw, 2rem) 2.75rem;
+	padding: 2rem clamp(1.25rem, 3vw, 2rem) calc(5.25rem + env(safe-area-inset-bottom, 0px));
 	text-align: center;
 }
 
