@@ -1,1 +1,26 @@
-[]
+[
+	{
+		"id": "emma-orange-paper-dog-wag-gif",
+		"author": "Emma",
+		"file": "emma-orange-paper-dog-wag-gif.gif",
+		"title": "Orange Paper Dog"
+	},
+	{
+		"id": "emma-walking-creature",
+		"author": "Emma",
+		"file": "emma-walking-creature.gif",
+		"title": "Walking Creature"
+	},
+	{
+		"id": "emma-blinking-cat",
+		"author": "Emma",
+		"file": "emma-blinking-cat.gif",
+		"title": "Blinking Cat"
+	},
+	{
+		"id": "maya-silly-cat",
+		"author": "Emma",
+		"file": "maya-silly-cat.gif",
+		"title": "Silly Cat"
+	}
+]

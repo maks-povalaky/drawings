@@ -423,6 +423,7 @@ body {
 	color: var(--ink-muted);
 }
 
+.privacy-copy + .privacy-copy,
 .privacy-source {
 	margin-top: 0.45rem;
 }
