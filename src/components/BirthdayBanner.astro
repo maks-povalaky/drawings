@@ -1,0 +1,241 @@
+---
+// Pastel birthday bunting garland hanging from the top of the viewport with GSAP wind physics
+---
+
+<div class="top-banner" data-top-banner role="img" aria-label="Tiny art, big smiles">
+	<svg
+		class="bunting-svg"
+		viewBox="0 0 480 82"
+		width="540"
+		height="92"
+		fill="none"
+		xmlns="http://www.w3.org/2000/svg"
+	>
+		<!-- Left mini pastel pennant -->
+		<g data-flag-breeze>
+			<g data-flag-wind>
+				<path
+					d="M16 3.1 54 9.6 30 39Z"
+					fill="#DDD0FF"
+					stroke="#2B2938"
+					stroke-width="2.6"
+					stroke-linejoin="round"
+				/>
+				<circle cx="35" cy="17" r="2.2" fill="#FFFDF6" />
+			</g>
+		</g>
+
+		<!-- TINY -->
+		<g data-flag-breeze>
+			<g data-flag-wind>
+				<path
+					d="M62 10.8 148 20.5 141 56 101 63 65 48Z"
+					fill="#FFE999"
+					stroke="#2B2938"
+					stroke-width="2.6"
+					stroke-linejoin="round"
+				/>
+				<text
+					x="104"
+					y="42"
+					text-anchor="middle"
+					transform="rotate(6.4 104 42)"
+					class="bunting-text"
+				>
+					TINY
+				</text>
+			</g>
+		</g>
+
+		<!-- ART, -->
+		<g data-flag-breeze>
+			<g data-flag-wind>
+				<path
+					d="M156 21.1 236 24 234 62 195 72 158 59Z"
+					fill="#FFCFE2"
+					stroke="#2B2938"
+					stroke-width="2.6"
+					stroke-linejoin="round"
+				/>
+				<text
+					x="196"
+					y="49"
+					text-anchor="middle"
+					transform="rotate(2.1 196 49)"
+					class="bunting-text"
+				>
+					ART,
+				</text>
+			</g>
+		</g>
+
+		<!-- BIG -->
+		<g data-flag-breeze>
+			<g data-flag-wind>
+				<path
+					d="M244 24 324 21.1 322 59 285 72 246 62Z"
+					fill="#BFE2FF"
+					stroke="#2B2938"
+					stroke-width="2.6"
+					stroke-linejoin="round"
+				/>
+				<text
+					x="284"
+					y="49"
+					text-anchor="middle"
+					transform="rotate(-2.1 284 49)"
+					class="bunting-text"
+				>
+					BIG
+				</text>
+			</g>
+		</g>
+
+		<!-- SMILES -->
+		<g data-flag-breeze>
+			<g data-flag-wind>
+				<path
+					d="M332 20.5 418 10.8 415 48 379 63 339 56Z"
+					fill="#BCEAD5"
+					stroke="#2B2938"
+					stroke-width="2.6"
+					stroke-linejoin="round"
+				/>
+				<text
+					x="376"
+					y="42"
+					text-anchor="middle"
+					transform="rotate(-6.4 376 42)"
+					class="bunting-text bunting-text--compact"
+				>
+					SMILES
+				</text>
+			</g>
+		</g>
+
+		<!-- Right mini pastel pennant -->
+		<g data-flag-breeze>
+			<g data-flag-wind>
+				<path
+					d="M426 9.6 464 3.1 450 39Z"
+					fill="#FFC7B2"
+					stroke="#2B2938"
+					stroke-width="2.6"
+					stroke-linejoin="round"
+				/>
+				<circle cx="445" cy="17" r="2.2" fill="#FFFDF6" />
+			</g>
+		</g>
+
+		<!-- Garland string hanging directly off the top edge of the viewport -->
+		<path
+			d="M0 0Q240 48 480 0"
+			stroke="#2B2938"
+			stroke-width="3.2"
+			stroke-linecap="round"
+		/>
+	</svg>
+</div>
+
+<script>
+	import gsap from 'gsap';
+
+	const mm = gsap.matchMedia();
+
+	mm.add('(prefers-reduced-motion: no-preference)', () => {
+		const banner = document.querySelector<HTMLElement>('[data-top-banner]');
+		if (!banner) return;
+
+		const breezeGroups = Array.from(banner.querySelectorAll<SVGGElement>('[data-flag-breeze]'));
+		const windGroups = Array.from(banner.querySelectorAll<SVGGElement>('[data-flag-wind]'));
+
+		// Gentle organic classroom breeze on each flag
+		breezeGroups.forEach((group, idx) => {
+			gsap.set(group, { transformOrigin: '50% 0%' });
+			gsap.fromTo(
+				group,
+				{ rotation: -1.6 },
+				{
+					rotation: 1.6,
+					duration: gsap.utils.random(2.4, 3.3),
+					delay: idx * 0.25,
+					ease: 'sine.inOut',
+					repeat: -1,
+					yoyo: true,
+				},
+			);
+		});
+
+		windGroups.forEach((group) => {
+			gsap.set(group, { transformOrigin: '50% 0%' });
+		});
+
+		let lastX: number | null = null;
+		let lastY: number | null = null;
+		const settleTimers = new WeakMap<SVGGElement, gsap.core.Tween>();
+
+		const onPointerMove = (event: PointerEvent) => {
+			if (event.pointerType === 'touch') return;
+			if (lastX === null || lastY === null) {
+				lastX = event.clientX;
+				lastY = event.clientY;
+				return;
+			}
+
+			const dx = event.clientX - lastX;
+			const dy = event.clientY - lastY;
+			lastX = event.clientX;
+			lastY = event.clientY;
+
+			// Ignore tiny micro-jitter
+			const speed = Math.hypot(dx, dy);
+			if (speed < 1.5) return;
+
+			// Only react when cursor is in the upper region of the viewport near the banner
+			if (event.clientY > 280) return;
+
+			for (const windGroup of windGroups) {
+				const rect = windGroup.getBoundingClientRect();
+				const cx = rect.left + rect.width / 2;
+				const cy = rect.top + rect.height / 2;
+				const dist = Math.hypot(event.clientX - cx, event.clientY - cy);
+
+				const radius = 210;
+				if (dist > radius) continue;
+
+				const proximity = 1 - dist / radius;
+				// Push the hanging bottom of the flag in the direction of the cursor's breeze
+				const directionalPush = -dx * 0.65 * proximity;
+				const upwardFlutter = -Math.min(4, Math.abs(dx) * 0.08 * proximity);
+				const gustAngle = gsap.utils.clamp(-24, 24, directionalPush);
+
+				settleTimers.get(windGroup)?.kill();
+
+				gsap.to(windGroup, {
+					rotation: gustAngle,
+					y: upwardFlutter,
+					duration: 0.2,
+					ease: 'power2.out',
+					overwrite: 'auto',
+				});
+
+				const settle = gsap.delayedCall(0.14, () => {
+					gsap.to(windGroup, {
+						rotation: 0,
+						y: 0,
+						duration: 1.55,
+						ease: 'elastic.out(1, 0.28)',
+						overwrite: 'auto',
+					});
+				});
+				settleTimers.set(windGroup, settle);
+			}
+		};
+
+		window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+		return () => {
+			window.removeEventListener('pointermove', onPointerMove);
+		};
+	});
+</script>
