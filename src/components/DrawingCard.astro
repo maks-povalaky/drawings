@@ -15,16 +15,26 @@ const downloadUrl = `/media/${encodeURIComponent(file)}?download=1`;
 
 const accessibleAlt = alt ?? (title ? `${title}, drawn by ${author}` : `Animated drawing by ${author}`);
 const downloadLabel = title ? `Download ${title} by ${author} as GIF` : `Download drawing by ${author} as GIF`;
-const playLabel = title ? `Animate ${title} by ${author}` : `Animate drawing by ${author}`;
+const openLabel = title ? `Open ${title} by ${author}` : `Open drawing by ${author}`;
 ---
 
-<article class="drawing-card" data-drawing-card id={id}>
+<article
+	class="drawing-card"
+	data-drawing-card
+	data-title={title ?? ''}
+	data-author={author}
+	data-gif-url={gifUrl}
+	data-download-url={downloadUrl}
+	data-file={file}
+	data-alt={accessibleAlt}
+	id={id}
+>
 	<button
 		type="button"
 		class="drawing-stage"
 		data-drawing-toggle
-		aria-pressed="false"
-		aria-label={playLabel}
+		aria-haspopup="dialog"
+		aria-label={openLabel}
 	>
 		<img
 			class="drawing-poster"

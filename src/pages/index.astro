@@ -21,8 +21,8 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 			</div>
 			<h1>Little Artists Gallery</h1>
 			<p class="hero-subtitle">
-				Kids’ drawings brought to life! Hover over a picture on desktop—or tap on your phone—to
-				watch it wiggle, and save your favorites anytime.
+				Kids’ drawings brought to life! Hover to peek, click any picture to view it big, and save
+				your favorites anytime.
 			</p>
 			{drawingCount > 0 && (
 				<p class="gallery-count">
@@ -79,20 +79,157 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 			</div>
 		</footer>
 	</div>
+
+	<dialog class="drawing-dialog" data-drawing-dialog aria-labelledby="dialog-caption">
+		<div class="dialog-panel" data-dialog-panel>
+			<button
+				type="button"
+				class="dialog-close"
+				data-dialog-close
+				aria-label="Close drawing"
+			>
+				<svg
+					viewBox="0 0 24 24"
+					width="18"
+					height="18"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.8"
+					stroke-linecap="round"
+					aria-hidden="true"
+				>
+					<path d="M6 6l12 12M18 6 6 18" />
+				</svg>
+			</button>
+
+			<div class="dialog-stage">
+				<img class="dialog-img" data-dialog-img alt="" decoding="async" />
+			</div>
+
+			<div class="dialog-footer">
+				<h2 class="drawing-caption" id="dialog-caption" data-dialog-caption></h2>
+				<a class="download-btn" data-dialog-download href="#" download>
+					<svg
+						class="download-icon"
+						viewBox="0 0 24 24"
+						width="18"
+						height="18"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<path d="M12 4v11" />
+						<path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+						<path d="M5 19h14" />
+					</svg>
+					<span>Save GIF</span>
+				</a>
+			</div>
+		</div>
+	</dialog>
+
 	<RunningCritters />
 </Layout>
 
 <script>
-	const cards = document.querySelectorAll<HTMLElement>('[data-drawing-card]');
-	const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)');
+	import gsap from 'gsap';
 
-	for (const card of cards) {
+	const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-drawing-card]'));
+	const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)');
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	const dialog = document.querySelector<HTMLDialogElement>('[data-drawing-dialog]');
+	const dialogPanel = dialog?.querySelector<HTMLElement>('[data-dialog-panel]');
+	const dialogImg = dialog?.querySelector<HTMLImageElement>('[data-dialog-img]');
+	const dialogCaption = dialog?.querySelector<HTMLElement>('[data-dialog-caption]');
+	const dialogDownload = dialog?.querySelector<HTMLAnchorElement>('[data-dialog-download]');
+	const dialogClose = dialog?.querySelector<HTMLButtonElement>('[data-dialog-close]');
+
+	let currentIndex = -1;
+
+	const showCardInDialog = (index: number) => {
+		if (!dialog || !dialogImg || !dialogCaption || !dialogDownload) return;
+		const card = cards[index];
+		if (!card) return;
+
+		currentIndex = index;
+		const { title = '', author = '', gifUrl = '', downloadUrl = '', file = '', alt = '' } = card.dataset;
+		const accent = getComputedStyle(card).getPropertyValue('--card-accent').trim();
+		if (accent) {
+			dialog.style.setProperty('--card-accent', accent);
+		}
+
+		dialogImg.src = gifUrl;
+		dialogImg.alt = alt;
+		dialogDownload.href = downloadUrl;
+		dialogDownload.download = file;
+		dialogDownload.setAttribute(
+			'aria-label',
+			title ? `Download ${title} by ${author} as GIF` : `Download drawing by ${author} as GIF`,
+		);
+
+		dialogCaption.textContent = '';
+		if (title) {
+			dialogCaption.append(document.createTextNode(`${title} `));
+			const bySpan = document.createElement('span');
+			bySpan.className = 'drawing-by';
+			bySpan.textContent = `by ${author}`;
+			dialogCaption.append(bySpan);
+		} else {
+			dialogCaption.textContent = `By ${author}`;
+		}
+
+		if (!dialog.open) {
+			dialog.showModal();
+			if (!reducedMotion.matches && dialogPanel) {
+				gsap.fromTo(
+					dialogPanel,
+					{ scale: 0.92, opacity: 0 },
+					{ scale: 1, opacity: 1, duration: 0.24, ease: 'back.out(1.6)', clearProps: 'transform,opacity' },
+				);
+			}
+		}
+	};
+
+	const closeDialog = () => {
+		if (dialog?.open) {
+			dialog.close();
+		}
+	};
+
+	dialog?.addEventListener('close', () => {
+		currentIndex = -1;
+		if (dialogImg) {
+			dialogImg.removeAttribute('src');
+		}
+	});
+
+	dialog?.addEventListener('click', (event) => {
+		if (event.target === dialog) {
+			closeDialog();
+		}
+	});
+
+	dialog?.addEventListener('keydown', (event) => {
+		if (cards.length < 2 || currentIndex < 0) return;
+		if (event.key === 'ArrowRight') {
+			event.preventDefault();
+			showCardInDialog((currentIndex + 1) % cards.length);
+		} else if (event.key === 'ArrowLeft') {
+			event.preventDefault();
+			showCardInDialog((currentIndex - 1 + cards.length) % cards.length);
+		}
+	});
+
+	dialogClose?.addEventListener('click', closeDialog);
+
+	for (const [index, card] of cards.entries()) {
 		const toggle = card.querySelector<HTMLButtonElement>('[data-drawing-toggle]');
 		const gifImg = card.querySelector<HTMLImageElement>('[data-gif-src]');
 		if (!toggle || !gifImg) continue;
-
-		let pinned = false;
-		let hoverPaused = false;
 
 		const startPlaying = () => {
 			const gifSrc = gifImg.dataset.gifSrc;
@@ -135,40 +272,28 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 		};
 
 		toggle.addEventListener('mouseenter', () => {
-			if (!hoverCapable.matches || hoverPaused) return;
+			if (!hoverCapable.matches) return;
 			startPlaying();
 		});
 
 		toggle.addEventListener('mouseleave', () => {
-			hoverPaused = false;
-			if (!hoverCapable.matches || pinned) return;
+			if (!hoverCapable.matches) return;
 			stopPlaying();
 		});
 
 		toggle.addEventListener('focus', () => {
-			if (!hoverCapable.matches || hoverPaused) return;
+			if (!hoverCapable.matches) return;
 			startPlaying();
 		});
 
 		toggle.addEventListener('blur', () => {
-			hoverPaused = false;
-			if (!hoverCapable.matches || pinned) return;
+			if (!hoverCapable.matches) return;
 			stopPlaying();
 		});
 
 		toggle.addEventListener('click', () => {
-			const isActive = card.dataset.playing === 'true' || card.dataset.wantPlay === 'true';
-			if (isActive) {
-				pinned = false;
-				hoverPaused = true;
-				toggle.setAttribute('aria-pressed', 'false');
-				stopPlaying();
-			} else {
-				pinned = true;
-				hoverPaused = false;
-				toggle.setAttribute('aria-pressed', 'true');
-				startPlaying();
-			}
+			stopPlaying();
+			showCardInDialog(index);
 		});
 	}
 </script>

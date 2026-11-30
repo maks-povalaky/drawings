@@ -401,6 +401,114 @@ body {
 	text-underline-offset: 3px;
 }
 
+/* Native Drawing Lightbox Dialog */
+.drawing-dialog {
+	--card-accent: var(--pastel-butter);
+	margin: auto;
+	padding: 0;
+	border: none;
+	background: transparent;
+	max-width: min(92vw, 760px);
+	max-height: 92dvh;
+	overflow: visible;
+	color: var(--ink);
+}
+
+.drawing-dialog::backdrop {
+	background: rgba(43, 41, 56, 0.55);
+	backdrop-filter: blur(4px);
+}
+
+.dialog-panel {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	padding: 1rem;
+	background: var(--surface);
+	border: var(--border);
+	border-radius: var(--radius-card);
+	box-shadow: 8px 8px 0 var(--ink);
+}
+
+.dialog-close {
+	position: absolute;
+	top: -14px;
+	right: -14px;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: var(--border);
+	border-radius: var(--radius-pill);
+	background: var(--bg-paper);
+	box-shadow: var(--shadow-sm);
+	color: var(--ink);
+	cursor: pointer;
+	z-index: 2;
+	transition:
+		transform 140ms ease,
+		box-shadow 140ms ease,
+		background-color 140ms ease;
+}
+
+.dialog-close:hover {
+	background: var(--card-accent);
+	transform: translate(-1px, -1px);
+	box-shadow: 4px 4px 0 var(--ink);
+}
+
+.dialog-close:active {
+	transform: translate(1px, 1px);
+	box-shadow: 1px 1px 0 var(--ink);
+}
+
+.dialog-close:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 2px;
+}
+
+.dialog-stage {
+	border: var(--border);
+	border-radius: var(--radius-inner);
+	background: color-mix(in srgb, var(--card-accent) 24%, white);
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 200px;
+}
+
+.dialog-img {
+	display: block;
+	max-width: 100%;
+	max-height: 68dvh;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+}
+
+.dialog-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.1rem 0.25rem;
+}
+
+@media (max-width: 640px) {
+	.dialog-panel {
+		padding: 0.85rem;
+	}
+
+	.dialog-close {
+		top: -10px;
+		right: -10px;
+	}
+}
+
 /* Bottom running critters (T-Rex & Unicorn) */
 .critter-track {
 	position: fixed;
