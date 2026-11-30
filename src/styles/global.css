@@ -60,7 +60,7 @@ body {
 
 .bunting-svg {
 	display: block;
-	width: min(100%, 540px);
+	width: min(100%, 780px);
 	height: auto;
 	overflow: visible;
 	filter: drop-shadow(3px 4px 0 rgba(43, 41, 56, 0.14));
