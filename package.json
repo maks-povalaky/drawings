@@ -14,7 +14,7 @@
     "check": "astro check",
     "cf-typegen": "wrangler types",
     "deploy": "astro build && wrangler deploy",
-    "add-drawing": "node scripts/add-drawing.mjs"
+    "upload": "node scripts/upload-drawings.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

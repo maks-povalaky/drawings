@@ -28,34 +28,23 @@ To regenerate Cloudflare Workers types after editing `wrangler.jsonc`:
 pnpm cf-typegen
 ```
 
-## Adding a New Drawing
+## Uploading New Drawings
 
-Make sure `exiftool` or `ffmpeg` is installed (`brew install exiftool` or `brew install ffmpeg`), then run:
-
-```bash
-# Test locally first (uploads to local simulated R2):
-pnpm add-drawing --file ~/Downloads/sunny-cat.gif --author "Maya" --title "Sunny Cat" --local
-
-# Upload to production R2:
-pnpm add-drawing --file ~/Downloads/sunny-cat.gif --author "Maya" --title "Sunny Cat" --remote
-```
-
-Then commit and push the updated `src/data/drawings.json` so Cloudflare deploys the updated gallery.
-
-> **Before your first production deploy:** Replace the three `demo-*` placeholder entries in `src/data/drawings.json` with your real drawings (and optionally set `REPO_URL` in `src/pages/index.astro` once your public GitHub repository is created).
-
-## First-Time Cloudflare Setup
-
-1. Authenticate Wrangler with your Cloudflare account:
+1. Drop one or more `.gif` files into `assets/images/` *(the folder is git-ignored so raw GIFs are never committed)*.
+   - **Tip:** Naming a file `Emma - Space Cat.gif` pre-fills both the first name and title automatically.
+2. Run:
    ```bash
-   pnpm exec wrangler login
+   pnpm upload
    ```
-2. Create the private R2 bucket (one-time):
-   ```bash
-   pnpm exec wrangler r2 bucket create drawings-pravylo
-   ```
-3. Build and deploy to `drawings.pravylo.com`:
-   ```bash
-   pnpm deploy
-   ```
-   *(Wrangler automatically binds the `drawings.pravylo.com` custom domain on your `pravylo.com` zone.)*
+   The script prompts for each drawing's first name (remembering the last entered name for fast batches), suggested title, and optional alt text, then:
+   - Scrubs all GIF metadata locally (`exiftool` or `ffmpeg`)
+   - Sanitizes the filename to lowercase hyphens (`emma-space-cat.gif`)
+   - Uploads to Cloudflare R2 (`drawings-pravylo`)
+   - Updates `src/data/drawings.json`
+   - Deletes the processed `.gif` from `assets/images/`
+   - Offers to commit and push `src/data/drawings.json` so Cloudflare Workers auto-deploys
+
+Useful flags:
+- `pnpm upload --local` — upload to your local simulated R2 bucket for local preview
+- `pnpm upload --author "Emma" --yes` — batch-upload without interactive prompts
+- `pnpm upload --yes --push` — upload `FirstName - Title.gif` files and auto-push to deploy

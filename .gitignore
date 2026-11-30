@@ -5,6 +5,10 @@ dist/
 # local Cloudflare Wrangler state
 .wrangler/
 
+# local drop inbox for raw GIFs (uploaded to R2, never committed)
+assets/images/*
+!assets/images/.gitkeep
+
 # dependencies
 node_modules/
 
