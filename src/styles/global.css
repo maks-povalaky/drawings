@@ -43,6 +43,8 @@ html {
 body {
 	margin: 0;
 	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
 	background-color: var(--bg-paper);
 	line-height: 1.5;
 }
@@ -78,12 +80,13 @@ body {
 }
 
 .page-shell {
+	width: 100%;
 	max-width: 1160px;
 	margin: 0 auto;
-	padding: clamp(2.1rem, 5vw, 3.4rem) clamp(1rem, 3vw, 2rem) 3rem;
+	padding: clamp(2.1rem, 5vw, 3.4rem) clamp(1rem, 3vw, 2rem) clamp(2.5rem, 5vw, 3.5rem);
 	display: flex;
 	flex-direction: column;
-	min-height: calc(100dvh - 96px);
+	flex: 1;
 	gap: clamp(2rem, 4vw, 3rem);
 }
 
@@ -536,48 +539,19 @@ body {
 	color: var(--ink-muted);
 }
 
-/* Privacy Footer — pinned paper note */
+/* Privacy Footer Banner */
 .privacy-footer {
+	width: 100%;
 	margin-top: auto;
-	padding-top: 2rem;
-	padding-bottom: 0.75rem;
+	background: color-mix(in srgb, var(--pastel-butter) 28%, var(--bg-paper));
+	border-top: var(--border);
 }
 
-.privacy-card {
-	position: relative;
-	max-width: 620px;
+.privacy-banner-inner {
+	max-width: 720px;
 	margin: 0 auto;
-	padding: 2rem 1.85rem 1.5rem;
-	background-color: #fffdf6;
-	background-image: repeating-linear-gradient(
-		to bottom,
-		transparent 0,
-		transparent 26px,
-		rgba(191, 226, 255, 0.45) 26px,
-		rgba(191, 226, 255, 0.45) 27.5px
-	);
-	background-position: 0 12px;
-	border: var(--border);
-	border-radius: 6px;
-	box-shadow:
-		0 10px 22px rgba(43, 41, 56, 0.08),
-		5px 6px 0 var(--ink);
+	padding: 1.75rem clamp(1.25rem, 3vw, 2rem) 2.75rem;
 	text-align: center;
-	transform: rotate(-0.85deg);
-	transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.privacy-card:hover {
-	transform: rotate(-0.2deg);
-}
-
-.paper-pin {
-	position: absolute;
-	top: -19px;
-	left: 50%;
-	transform: translateX(-50%);
-	pointer-events: none;
-	filter: drop-shadow(1px 2px 0 rgba(43, 41, 56, 0.14));
 }
 
 .privacy-title {
