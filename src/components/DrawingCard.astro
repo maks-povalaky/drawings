@@ -55,10 +55,16 @@ const playLabel = title ? `Animate ${title} by ${author}` : `Animate drawing by 
 	</button>
 
 	<div class="drawing-meta">
-		<div class="drawing-info">
-			<span class="author-badge">{author}</span>
-			{title && <h2 class="drawing-title">{title}</h2>}
-		</div>
+		<h2 class="drawing-caption">
+			{title ? (
+				<>
+					{title}{' '}
+					<span class="drawing-by">by {author}</span>
+				</>
+			) : (
+				<>By {author}</>
+			)}
+		</h2>
 
 		<a
 			class="download-btn"
