@@ -347,8 +347,9 @@
 			const distance = endX - startX;
 			const speedPxPerSec = isUnicorn ? gsap.utils.random(165, 200) : gsap.utils.random(135, 165);
 			const duration = gsap.utils.clamp(5.2, 10.5, distance / speedPxPerSec);
+			const actualSpeed = distance / duration;
 
-			gsap.set(critter, { x: startX, y: 0, autoAlpha: 1 });
+			gsap.set(critter, { x: startX, y: 0, rotation: 0, autoAlpha: 1 });
 
 			// Rhythmic bouncy trot / prance
 			if (body) {
@@ -453,6 +454,47 @@
 				duration,
 				ease: 'none',
 			});
+
+			// If the bottom-right Share button is visible, leap playfully right over it!
+			const shareFab = document.querySelector<HTMLElement>('[data-share-gallery].is-visible');
+			if (shareFab) {
+				const btnRect = shareFab.getBoundingClientRect();
+				const critterWidth = critter.offsetWidth || 114;
+				if (btnRect.width > 0) {
+					const jumpStartX = btnRect.left - critterWidth - 16;
+					const jumpEndX = btnRect.right + 16;
+					const jumpStartTime = (jumpStartX - startX) / actualSpeed;
+					const jumpDuration = gsap.utils.clamp(0.68, 1.35, (jumpEndX - jumpStartX) / actualSpeed);
+
+					if (jumpStartTime > 0.15 && jumpStartTime + jumpDuration < duration) {
+						const jumpPeakY = -(btnRect.height + 42);
+						const riseDuration = jumpDuration * 0.46;
+						const fallDuration = jumpDuration * 0.54;
+
+						activeRun
+							.to(
+								critter,
+								{
+									y: jumpPeakY,
+									rotation: isUnicorn ? -12 : -9,
+									duration: riseDuration,
+									ease: 'power2.out',
+								},
+								jumpStartTime,
+							)
+							.to(
+								critter,
+								{
+									y: 0,
+									rotation: 0,
+									duration: fallDuration,
+									ease: 'power2.in',
+								},
+								jumpStartTime + riseDuration,
+							);
+					}
+				}
+			}
 		};
 
 		// First friendly cameo a couple seconds after load

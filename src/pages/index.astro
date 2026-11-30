@@ -160,31 +160,6 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 						<span class="gallery-count-text" data-gallery-count data-total={drawingCount}>
 							{drawingCount} {drawingCount === 1 ? 'drawing' : 'drawings'}
 						</span>
-
-						<button
-							type="button"
-							class="share-btn"
-							data-share-gallery
-							aria-label="Share gallery link"
-						>
-							<svg
-								viewBox="0 0 24 24"
-								width="15"
-								height="15"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="2.5"
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								aria-hidden="true"
-							>
-								<circle cx="18" cy="5" r="3" />
-								<circle cx="6" cy="12" r="3" />
-								<circle cx="18" cy="19" r="3" />
-								<path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
-							</svg>
-							<span data-share-label>Share</span>
-						</button>
 					</div>
 
 					<div class="gallery-grid" data-gallery-grid>
@@ -313,6 +288,32 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 		</div>
 	</dialog>
 
+	<button
+		type="button"
+		class="share-btn share-fab"
+		data-share-gallery
+		aria-label="Share artist’s drawings"
+		tabindex="-1"
+	>
+		<svg
+			viewBox="0 0 24 24"
+			width="15"
+			height="15"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2.5"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true"
+		>
+			<circle cx="18" cy="5" r="3" />
+			<circle cx="6" cy="12" r="3" />
+			<circle cx="18" cy="19" r="3" />
+			<path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+		</svg>
+		<span data-share-label>Share drawings</span>
+	</button>
+
 	<RunningCritters />
 </Layout>
 
@@ -366,6 +367,9 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 		return url;
 	};
 
+	const getShareLabel = (author: string) =>
+		author ? `Share ${author}’s drawings` : 'Share drawings';
+
 	const syncUrlState = () => {
 		const nextUrl = buildShareUrl(dialog?.open ? currentCard?.id : undefined);
 		const relative = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
@@ -373,31 +377,43 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 			window.history.replaceState(null, '', relative);
 		}
 		if (shareGalleryBtn) {
-			shareGalleryBtn.setAttribute(
-				'aria-label',
-				selectedAuthor ? `Share ${selectedAuthor}’s drawings link` : 'Share gallery link',
-			);
+			const hasArtist = Boolean(selectedAuthor);
+			shareGalleryBtn.classList.toggle('is-visible', hasArtist);
+			shareGalleryBtn.tabIndex = hasArtist ? 0 : -1;
+			if (hasArtist) {
+				const text = getShareLabel(selectedAuthor);
+				shareGalleryBtn.setAttribute('aria-label', text);
+				const labelEl = shareGalleryBtn.querySelector<HTMLElement>('[data-share-label]');
+				if (labelEl && !shareGalleryBtn.classList.contains('is-copied')) {
+					labelEl.textContent = text;
+				}
+			}
 		}
 	};
 
-	const shareLink = async (btn: HTMLButtonElement | null, title: string, url: string) => {
+	const shareLink = async (
+		btn: HTMLButtonElement | null,
+		title: string,
+		text: string,
+		url: string,
+		getRestoredLabel: () => string,
+	) => {
 		if (!btn) return;
 		const label = btn.querySelector<HTMLElement>('[data-share-label]');
 
 		const flashCopied = () => {
 			if (!label) return;
-			const original = label.textContent ?? 'Share';
-			label.textContent = 'Copied!';
+			label.textContent = 'Link copied!';
 			btn.classList.add('is-copied');
 			window.setTimeout(() => {
-				label.textContent = original;
+				label.textContent = getRestoredLabel();
 				btn.classList.remove('is-copied');
 			}, 1800);
 		};
 
 		if (navigator.share) {
 			try {
-				await navigator.share({ title, url });
+				await navigator.share({ title, text, url });
 				return;
 			} catch (error) {
 				if (error instanceof DOMException && error.name === 'AbortError') {
@@ -561,21 +577,22 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 	});
 
 	shareGalleryBtn?.addEventListener('click', () => {
+		if (!selectedAuthor) return;
 		const url = buildShareUrl().toString();
-		const title = selectedAuthor
-			? `${selectedAuthor}’s Drawings — Little Artists Gallery`
-			: 'Little Artists Gallery';
-		void shareLink(shareGalleryBtn, title, url);
+		const title = `${selectedAuthor}’s drawings`;
+		const text = `Look at ${selectedAuthor}’s drawings brought to life!`;
+		void shareLink(shareGalleryBtn, title, text, url, () => getShareLabel(selectedAuthor));
 	});
 
 	dialogShare?.addEventListener('click', () => {
 		if (!currentCard) return;
 		const { title = '', author = '' } = currentCard.dataset;
-		const shareTitle = title
-			? `${title} by ${author} — Little Artists Gallery`
-			: `Drawing by ${author} — Little Artists Gallery`;
+		const shareTitle = title ? `${title} by ${author}` : `${author}’s drawing`;
+		const shareText = title
+			? `Look at "${title}" by ${author}!`
+			: `Look at ${author}’s drawing brought to life!`;
 		const url = buildShareUrl(currentCard.id).toString();
-		void shareLink(dialogShare, shareTitle, url);
+		void shareLink(dialogShare, shareTitle, shareText, url, () => 'Share');
 	});
 
 	const getCardOriginDelta = (card: HTMLElement | null) => {

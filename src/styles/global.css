@@ -301,6 +301,39 @@ body {
 	background: var(--pastel-mint);
 }
 
+.share-fab {
+	position: fixed;
+	right: 1.25rem;
+	bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
+	z-index: 950;
+	padding: 0.62rem 1.05rem;
+	background: var(--pastel-lavender);
+	font-size: 0.9rem;
+	opacity: 0;
+	transform: translateY(14px) scale(0.86);
+	pointer-events: none;
+	transition:
+		opacity 220ms ease,
+		transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+		box-shadow 140ms ease,
+		background-color 140ms ease;
+}
+
+.share-fab.is-visible {
+	opacity: 1;
+	transform: translateY(0) scale(1);
+	pointer-events: auto;
+}
+
+.share-fab.is-visible:hover {
+	background: var(--pastel-butter);
+	transform: translate(-1px, -1px);
+}
+
+.share-fab.is-visible:active {
+	transform: translate(1px, 1px);
+}
+
 /* Gallery Grid */
 .gallery-section {
 	flex: 1;
@@ -910,7 +943,7 @@ body {
 	left: 0;
 	right: 0;
 	bottom: 0;
-	height: 136px;
+	height: 205px;
 	pointer-events: none;
 	overflow-x: clip;
 	overflow-y: visible;
@@ -934,7 +967,7 @@ body {
 
 @media (max-width: 640px) {
 	.critter-track {
-		height: 108px;
+		height: 175px;
 	}
 
 	.critter svg {
