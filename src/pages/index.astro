@@ -69,7 +69,7 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 								class="search-clear"
 								data-search-clear
 								aria-label="Clear search"
-								hidden
+								tabindex="-1"
 							>
 								<svg
 									viewBox="0 0 24 24"
@@ -219,6 +219,9 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 
 <script>
 	import gsap from 'gsap';
+	import { Flip } from 'gsap/Flip';
+
+	gsap.registerPlugin(Flip);
 
 	const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-drawing-card]'));
 	const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -241,11 +244,13 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 	let selectedAuthor = '';
 	let searchQuery = '';
 	let currentCard: HTMLElement | null = null;
+	let isDialogClosing = false;
 
-	const getVisibleCards = () => cards.filter((card) => !card.hidden);
+	const getVisibleCards = () => cards.filter((card) => !card.classList.contains('is-filtered-out'));
 
 	const applyFilters = () => {
 		const normalizedQuery = searchQuery.trim().toLowerCase();
+		const state = reducedMotion.matches ? null : Flip.getState(cards);
 		let visibleCount = 0;
 
 		for (const card of cards) {
@@ -257,25 +262,78 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 				author.toLowerCase().includes(normalizedQuery) ||
 				title.toLowerCase().includes(normalizedQuery);
 			const isVisible = matchesAuthor && matchesQuery;
-			card.hidden = !isVisible;
+			card.classList.toggle('is-filtered-out', !isVisible);
+			card.setAttribute('aria-hidden', String(!isVisible));
 			if (isVisible) visibleCount += 1;
 		}
 
+		if (state) {
+			Flip.from(state, {
+				duration: 0.4,
+				ease: 'power2.out',
+				absolute: true,
+				scale: true,
+				onEnter: (elements) =>
+					gsap.fromTo(
+						elements,
+						{ opacity: 0, scale: 0.88 },
+						{
+							opacity: 1,
+							scale: 1,
+							duration: 0.34,
+							ease: 'back.out(1.25)',
+							stagger: 0.03,
+							clearProps: 'transform,opacity',
+						},
+					),
+				onLeave: (elements) =>
+					gsap.to(elements, {
+						opacity: 0,
+						scale: 0.88,
+						duration: 0.22,
+						ease: 'power2.in',
+					}),
+				onComplete: () => {
+					gsap.set(getVisibleCards(), { clearProps: 'transform,opacity' });
+				},
+			});
+		}
+
 		if (searchClear) {
-			searchClear.hidden = searchQuery.length === 0;
+			const hasText = searchQuery.length > 0;
+			searchClear.classList.toggle('is-visible', hasText);
+			searchClear.tabIndex = hasText ? 0 : -1;
 		}
 
 		if (emptyFilter) {
-			emptyFilter.hidden = visibleCount > 0;
+			const wasHidden = emptyFilter.hidden;
+			const shouldHide = visibleCount > 0;
+			emptyFilter.hidden = shouldHide;
+			if (wasHidden && !shouldHide && !reducedMotion.matches) {
+				gsap.fromTo(
+					emptyFilter,
+					{ opacity: 0, y: 12, scale: 0.96 },
+					{ opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(1.3)', clearProps: 'transform,opacity' },
+				);
+			}
 		}
 
 		if (countBadge) {
 			const total = Number(countBadge.dataset.total ?? cards.length);
 			const isFiltered = Boolean(selectedAuthor || normalizedQuery);
-			if (isFiltered) {
-				countBadge.textContent = `${visibleCount} of ${total} ${total === 1 ? 'drawing' : 'drawings'}`;
-			} else {
-				countBadge.textContent = `${total} ${total === 1 ? 'drawing' : 'drawings'}`;
+			const nextText = isFiltered
+				? `${visibleCount} of ${total} ${total === 1 ? 'drawing' : 'drawings'}`
+				: `${total} ${total === 1 ? 'drawing' : 'drawings'}`;
+
+			if (countBadge.textContent !== nextText) {
+				countBadge.textContent = nextText;
+				if (!reducedMotion.matches) {
+					gsap.fromTo(
+						countBadge,
+						{ opacity: 0.45, y: -3 },
+						{ opacity: 1, y: 0, duration: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' },
+					);
+				}
 			}
 		}
 	};
@@ -318,10 +376,29 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 		setSelectedAuthor('');
 	});
 
+	const getCardOriginDelta = (card: HTMLElement | null) => {
+		if (!card || !dialogPanel) return { x: 0, y: 12, scale: 0.88 };
+		const sourceEl = card.querySelector<HTMLElement>('[data-drawing-toggle]') ?? card;
+		const srcRect = sourceEl.getBoundingClientRect();
+		const dstRect = dialogPanel.getBoundingClientRect();
+		if (srcRect.width === 0 || dstRect.width === 0) {
+			return { x: 0, y: 12, scale: 0.88 };
+		}
+		return {
+			x: srcRect.left + srcRect.width / 2 - (dstRect.left + dstRect.width / 2),
+			y: srcRect.top + srcRect.height / 2 - (dstRect.top + dstRect.height / 2),
+			scale: gsap.utils.clamp(0.32, 0.9, srcRect.width / dstRect.width),
+		};
+	};
+
 	const showCardInDialog = (card: HTMLElement) => {
 		if (!dialog || !dialogImg || !dialogCaption || !dialogDownload) return;
 
+		const wasOpen = dialog.open;
 		currentCard = card;
+		isDialogClosing = false;
+		dialog.classList.remove('is-closing');
+
 		const { title = '', author = '', gifUrl = '', downloadUrl = '', file = '', alt = '' } = card.dataset;
 		const accent = getComputedStyle(card).getPropertyValue('--card-accent').trim();
 		if (accent) {
@@ -348,26 +425,68 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 			dialogCaption.textContent = `By ${author}`;
 		}
 
-		if (!dialog.open) {
+		if (!wasOpen) {
 			dialog.showModal();
 			if (!reducedMotion.matches && dialogPanel) {
+				const from = getCardOriginDelta(card);
 				gsap.fromTo(
 					dialogPanel,
-					{ scale: 0.92, opacity: 0 },
-					{ scale: 1, opacity: 1, duration: 0.24, ease: 'back.out(1.6)', clearProps: 'transform,opacity' },
+					{ x: from.x, y: from.y, scale: from.scale, opacity: 0 },
+					{
+						x: 0,
+						y: 0,
+						scale: 1,
+						opacity: 1,
+						duration: 0.36,
+						ease: 'back.out(1.2)',
+						clearProps: 'transform,opacity',
+					},
 				);
 			}
+		} else if (!reducedMotion.matches) {
+			gsap.fromTo(
+				dialogImg,
+				{ opacity: 0, scale: 0.96 },
+				{ opacity: 1, scale: 1, duration: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' },
+			);
 		}
 	};
 
 	const closeDialog = () => {
-		if (dialog?.open) {
+		if (!dialog?.open || isDialogClosing) return;
+		if (reducedMotion.matches || !dialogPanel) {
 			dialog.close();
+			return;
 		}
+		isDialogClosing = true;
+		dialog.classList.add('is-closing');
+		const to = getCardOriginDelta(currentCard);
+		gsap.to(dialogPanel, {
+			x: to.x,
+			y: to.y,
+			scale: to.scale,
+			opacity: 0,
+			duration: 0.22,
+			ease: 'power2.in',
+			onComplete: () => {
+				isDialogClosing = false;
+				dialog.classList.remove('is-closing');
+				gsap.set(dialogPanel, { clearProps: 'transform,opacity' });
+				dialog.close();
+			},
+		});
 	};
+
+	dialog?.addEventListener('cancel', (event) => {
+		if (reducedMotion.matches) return;
+		event.preventDefault();
+		closeDialog();
+	});
 
 	dialog?.addEventListener('close', () => {
 		currentCard = null;
+		isDialogClosing = false;
+		dialog.classList.remove('is-closing');
 		if (dialogImg) {
 			dialogImg.removeAttribute('src');
 		}
