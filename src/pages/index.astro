@@ -237,6 +237,7 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 	const searchInput = document.querySelector<HTMLInputElement>('[data-gallery-search]');
 	const searchClear = document.querySelector<HTMLButtonElement>('[data-search-clear]');
 	const authorButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-author-filter]'));
+	const galleryGrid = document.querySelector<HTMLElement>('[data-gallery-grid]');
 	const countBadge = document.querySelector<HTMLElement>('[data-gallery-count]');
 	const emptyFilter = document.querySelector<HTMLElement>('[data-empty-filter]');
 	const resetFilterBtn = document.querySelector<HTMLButtonElement>('[data-reset-filters]');
@@ -250,6 +251,7 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 
 	const applyFilters = () => {
 		const normalizedQuery = searchQuery.trim().toLowerCase();
+		const prevHeight = galleryGrid ? galleryGrid.offsetHeight : 0;
 		const state = reducedMotion.matches ? null : Flip.getState(cards);
 		let visibleCount = 0;
 
@@ -268,10 +270,23 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 		}
 
 		if (state) {
+			if (galleryGrid) {
+				gsap.killTweensOf(galleryGrid, 'height');
+				gsap.set(galleryGrid, { clearProps: 'height' });
+				const nextHeight = galleryGrid.offsetHeight;
+				if (prevHeight !== nextHeight) {
+					gsap.fromTo(
+						galleryGrid,
+						{ height: prevHeight },
+						{ height: nextHeight, duration: 0.4, ease: 'power2.out', clearProps: 'height' },
+					);
+				}
+			}
+
 			Flip.from(state, {
 				duration: 0.4,
 				ease: 'power2.out',
-				absolute: true,
+				absoluteOnLeave: true,
 				scale: true,
 				onEnter: (elements) =>
 					gsap.fromTo(
