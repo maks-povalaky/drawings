@@ -231,34 +231,21 @@ body {
 	font-weight: 700;
 	color: var(--ink);
 	pointer-events: none;
-	transition: background-color 160ms ease;
+	transition: opacity 160ms ease;
 }
 
 .drawing-card[data-playing='true'] .motion-pill {
-	background: var(--card-accent);
+	opacity: 0;
 }
 
-.motion-icon--stop,
-.motion-label--loading,
-.motion-label--stop {
+.motion-label--loading {
 	display: none;
 }
 
-.drawing-card[data-loading='true'] .motion-label--play,
-.drawing-card[data-loading='true'] .motion-label--stop {
+.drawing-card[data-loading='true'] .motion-label--play {
 	display: none;
 }
 .drawing-card[data-loading='true'] .motion-label--loading {
-	display: inline;
-}
-
-.drawing-card[data-playing='true'] .motion-icon--play,
-.drawing-card[data-playing='true'] .motion-label--play,
-.drawing-card[data-playing='true'] .motion-label--loading {
-	display: none;
-}
-.drawing-card[data-playing='true'] .motion-icon--stop,
-.drawing-card[data-playing='true'] .motion-label--stop {
 	display: inline;
 }
 
