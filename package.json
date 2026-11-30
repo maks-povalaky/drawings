@@ -9,9 +9,18 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "check": "astro check",
+    "cf-typegen": "wrangler types",
+    "deploy": "astro build && wrangler deploy",
+    "add-drawing": "node scripts/add-drawing.mjs"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
     "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "wrangler": "^4.169.0"
   }
 }

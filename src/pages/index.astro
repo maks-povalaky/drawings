@@ -1,16 +1,160 @@
 ---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import DrawingCard from '../components/DrawingCard.astro';
+
+const drawings = await getCollection('drawings');
+const drawingCount = drawings.length;
+
+// Public GitHub repository for transparency
+const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="Little Artists Gallery">
+	<div class="page-shell">
+		<header class="hero">
+			<div class="hero-badge" aria-hidden="true">
+				<span class="sparkle">✦</span>
+				<span>Tiny art, big smiles</span>
+				<span class="sparkle">✦</span>
+			</div>
+			<h1>Little Artists Gallery</h1>
+			<p class="hero-subtitle">
+				Kids’ drawings brought to life! Hover over a picture on desktop—or tap on your phone—to
+				watch it wiggle, and save your favorites anytime.
+			</p>
+			{drawingCount > 0 && (
+				<p class="gallery-count">
+					{drawingCount} {drawingCount === 1 ? 'drawing' : 'drawings'} on the wall
+				</p>
+			)}
+		</header>
+
+		<main class="gallery-section" aria-label="Drawings gallery">
+			{drawingCount === 0 ? (
+				<section class="empty-state">
+					<div class="empty-doodle" aria-hidden="true">🎨</div>
+					<h2>Fresh paper on the easel!</h2>
+					<p>
+						No drawings are hung up just yet. Check back soon—the first batch of animated
+						masterpieces is on its way.
+					</p>
+				</section>
+			) : (
+				<div class="gallery-grid">
+					{drawings.map(({ data }) => (
+						<DrawingCard
+							id={data.id}
+							author={data.author}
+							file={data.file}
+							title={data.title}
+							alt={data.alt}
+						/>
+					))}
+				</div>
+			)}
+		</main>
+
+		<footer class="privacy-footer">
+			<div class="privacy-card">
+				<p class="privacy-title">Friendly &amp; private by design</p>
+				<p class="privacy-copy">
+					No tracking, no cookies, no analytics, and no hidden file metadata—just first names and
+					silly drawings for families to enjoy.
+				</p>
+				{REPO_URL && (
+					<p class="privacy-source">
+						Curious how it’s built?{' '}
+						<a href={REPO_URL} rel="noopener noreferrer" target="_blank">
+							Inspect the public source code
+						</a>
+						.
+					</p>
+				)}
+			</div>
+		</footer>
+	</div>
+</Layout>
+
+<script>
+	const cards = document.querySelectorAll<HTMLElement>('[data-drawing-card]');
+	const hoverCapable = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+	for (const card of cards) {
+		const toggle = card.querySelector<HTMLButtonElement>('[data-drawing-toggle]');
+		const gifImg = card.querySelector<HTMLImageElement>('[data-gif-src]');
+		if (!toggle || !gifImg) continue;
+
+		let pinned = false;
+
+		const startPlaying = () => {
+			const gifSrc = gifImg.dataset.gifSrc;
+			if (!gifSrc) return;
+
+			if (!gifImg.getAttribute('src')) {
+				card.dataset.loading = 'true';
+				gifImg.addEventListener(
+					'load',
+					() => {
+						delete card.dataset.loading;
+						if (card.dataset.wantPlay === 'true') {
+							card.dataset.playing = 'true';
+						}
+					},
+					{ once: true },
+				);
+				gifImg.addEventListener(
+					'error',
+					() => {
+						delete card.dataset.loading;
+						delete card.dataset.wantPlay;
+						delete card.dataset.playing;
+					},
+					{ once: true },
+				);
+				card.dataset.wantPlay = 'true';
+				gifImg.src = gifSrc;
+				return;
+			}
+
+			card.dataset.wantPlay = 'true';
+			card.dataset.playing = 'true';
+		};
+
+		const stopPlaying = () => {
+			delete card.dataset.wantPlay;
+			delete card.dataset.playing;
+			delete card.dataset.loading;
+		};
+
+		toggle.addEventListener('mouseenter', () => {
+			if (!hoverCapable.matches) return;
+			startPlaying();
+		});
+
+		toggle.addEventListener('mouseleave', () => {
+			if (!hoverCapable.matches || pinned) return;
+			stopPlaying();
+		});
+
+		toggle.addEventListener('focus', () => {
+			if (!hoverCapable.matches) return;
+			startPlaying();
+		});
+
+		toggle.addEventListener('blur', () => {
+			if (!hoverCapable.matches || pinned) return;
+			stopPlaying();
+		});
+
+		toggle.addEventListener('click', () => {
+			pinned = !pinned;
+			toggle.setAttribute('aria-pressed', String(pinned));
+			if (pinned) {
+				startPlaying();
+			} else {
+				stopPlaying();
+			}
+		});
+	}
+</script>

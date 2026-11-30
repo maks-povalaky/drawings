@@ -1,0 +1,84 @@
+---
+interface Props {
+	id: string;
+	author: string;
+	file: string;
+	title?: string;
+	alt?: string;
+}
+
+const { id, author, file, title, alt } = Astro.props;
+
+const posterUrl = `/media/${encodeURIComponent(file)}?poster=1`;
+const gifUrl = `/media/${encodeURIComponent(file)}`;
+const downloadUrl = `/media/${encodeURIComponent(file)}?download=1`;
+
+const accessibleAlt = alt ?? (title ? `${title}, drawn by ${author}` : `Animated drawing by ${author}`);
+const downloadLabel = title ? `Download ${title} by ${author} as GIF` : `Download drawing by ${author} as GIF`;
+const playLabel = title ? `Animate ${title} by ${author}` : `Animate drawing by ${author}`;
+---
+
+<article class="drawing-card" data-drawing-card id={id}>
+	<button
+		type="button"
+		class="drawing-stage"
+		data-drawing-toggle
+		aria-pressed="false"
+		aria-label={playLabel}
+	>
+		<img
+			class="drawing-poster"
+			src={posterUrl}
+			alt={accessibleAlt}
+			loading="lazy"
+			decoding="async"
+		/>
+		<img
+			class="drawing-gif"
+			data-gif-src={gifUrl}
+			alt=""
+			aria-hidden="true"
+			decoding="async"
+		/>
+		<span class="motion-pill" aria-hidden="true">
+			<span class="motion-icon motion-icon--play">▶</span>
+			<span class="motion-icon motion-icon--live">✦</span>
+			<span class="motion-label motion-label--hover">Hover to animate</span>
+			<span class="motion-label motion-label--tap">Tap to animate</span>
+			<span class="motion-label motion-label--loading">Loading…</span>
+			<span class="motion-label motion-label--playing">Playing</span>
+		</span>
+	</button>
+
+	<div class="drawing-meta">
+		<div class="drawing-info">
+			<span class="author-badge">{author}</span>
+			{title && <h2 class="drawing-title">{title}</h2>}
+		</div>
+
+		<a
+			class="download-btn"
+			href={downloadUrl}
+			download={file}
+			aria-label={downloadLabel}
+		>
+			<svg
+				class="download-icon"
+				viewBox="0 0 24 24"
+				width="18"
+				height="18"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.5"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<path d="M12 4v11" />
+				<path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+				<path d="M5 19h14" />
+			</svg>
+			<span>Save GIF</span>
+		</a>
+	</div>
+</article>

@@ -1,0 +1,23 @@
+[
+	{
+		"id": "demo-sunny-cat",
+		"author": "Maya",
+		"file": "demo-sunny-cat.gif",
+		"title": "Sunny Cat",
+		"alt": "A cheerful pastel yellow cat waving under a smiling sun"
+	},
+	{
+		"id": "demo-bouncy-cloud",
+		"author": "Leo",
+		"file": "demo-bouncy-cloud.gif",
+		"title": "Bouncy Cloud",
+		"alt": "A fluffy pastel blue cloud bouncing gently with tiny stars"
+	},
+	{
+		"id": "demo-happy-dino",
+		"author": "Nora",
+		"file": "demo-happy-dino.gif",
+		"title": "Happy Dino",
+		"alt": "A friendly mint-green dinosaur hopping across pastel hills"
+	}
+]
