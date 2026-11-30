@@ -12,8 +12,8 @@
 		xmlns="http://www.w3.org/2000/svg"
 	>
 		<!-- Left mini pastel pennant -->
-		<g data-flag-breeze>
-			<g data-flag-wind>
+		<g data-flag-breeze data-origin="35 6.5">
+			<g data-flag-wind data-origin="35 6.5">
 				<path
 					d="M16 3.1 54 9.6 30 39Z"
 					fill="#DDD0FF"
@@ -26,8 +26,8 @@
 		</g>
 
 		<!-- TINY -->
-		<g data-flag-breeze>
-			<g data-flag-wind>
+		<g data-flag-breeze data-origin="105 16.4">
+			<g data-flag-wind data-origin="105 16.4">
 				<path
 					d="M62 10.8 148 20.5 141 56 101 63 65 48Z"
 					fill="#FFE999"
@@ -48,8 +48,8 @@
 		</g>
 
 		<!-- ART, -->
-		<g data-flag-breeze>
-			<g data-flag-wind>
+		<g data-flag-breeze data-origin="196 23.2">
+			<g data-flag-wind data-origin="196 23.2">
 				<path
 					d="M156 21.1 236 24 234 62 195 72 158 59Z"
 					fill="#FFCFE2"
@@ -70,8 +70,8 @@
 		</g>
 
 		<!-- BIG -->
-		<g data-flag-breeze>
-			<g data-flag-wind>
+		<g data-flag-breeze data-origin="284 23.2">
+			<g data-flag-wind data-origin="284 23.2">
 				<path
 					d="M244 24 324 21.1 322 59 285 72 246 62Z"
 					fill="#BFE2FF"
@@ -92,8 +92,8 @@
 		</g>
 
 		<!-- SMILES -->
-		<g data-flag-breeze>
-			<g data-flag-wind>
+		<g data-flag-breeze data-origin="375 16.4">
+			<g data-flag-wind data-origin="375 16.4">
 				<path
 					d="M332 20.5 418 10.8 415 48 379 63 339 56Z"
 					fill="#BCEAD5"
@@ -114,8 +114,8 @@
 		</g>
 
 		<!-- Right mini pastel pennant -->
-		<g data-flag-breeze>
-			<g data-flag-wind>
+		<g data-flag-breeze data-origin="445 6.5">
+			<g data-flag-wind data-origin="445 6.5">
 				<path
 					d="M426 9.6 464 3.1 450 39Z"
 					fill="#FFC7B2"
@@ -131,7 +131,7 @@
 		<path
 			d="M0 0Q240 48 480 0"
 			stroke="#2B2938"
-			stroke-width="3.2"
+			stroke-width="3.4"
 			stroke-linecap="round"
 		/>
 	</svg>
@@ -149,25 +149,23 @@
 		const breezeGroups = Array.from(banner.querySelectorAll<SVGGElement>('[data-flag-breeze]'));
 		const windGroups = Array.from(banner.querySelectorAll<SVGGElement>('[data-flag-wind]'));
 
-		// Gentle organic classroom breeze on each flag
+		// Gentle ambient paper flutter hinged right on the string (skewX + subtle scaleY keeps top edge locked to cord)
 		breezeGroups.forEach((group, idx) => {
-			gsap.set(group, { transformOrigin: '50% 0%' });
+			const origin = group.dataset.origin ?? '240 20';
 			gsap.fromTo(
 				group,
-				{ rotation: -1.6 },
+				{ skewX: -2.2, scaleY: 0.99, svgOrigin: origin },
 				{
-					rotation: 1.6,
-					duration: gsap.utils.random(2.4, 3.3),
-					delay: idx * 0.25,
+					skewX: 2.2,
+					scaleY: 1,
+					svgOrigin: origin,
+					duration: gsap.utils.random(2.4, 3.2),
+					delay: idx * 0.28,
 					ease: 'sine.inOut',
 					repeat: -1,
 					yoyo: true,
 				},
 			);
-		});
-
-		windGroups.forEach((group) => {
-			gsap.set(group, { transformOrigin: '50% 0%' });
 		});
 
 		let lastX: number | null = null;
@@ -187,12 +185,7 @@
 			lastX = event.clientX;
 			lastY = event.clientY;
 
-			// Ignore tiny micro-jitter
-			const speed = Math.hypot(dx, dy);
-			if (speed < 1.5) return;
-
-			// Only react when cursor is in the upper region of the viewport near the banner
-			if (event.clientY > 280) return;
+			if (Math.hypot(dx, dy) < 1.5 || event.clientY > 280) return;
 
 			for (const windGroup of windGroups) {
 				const rect = windGroup.getBoundingClientRect();
@@ -203,27 +196,30 @@
 				const radius = 210;
 				if (dist > radius) continue;
 
+				const origin = windGroup.dataset.origin ?? '240 20';
 				const proximity = 1 - dist / radius;
-				// Push the hanging bottom of the flag in the direction of the cursor's breeze
-				const directionalPush = -dx * 0.65 * proximity;
-				const upwardFlutter = -Math.min(4, Math.abs(dx) * 0.08 * proximity);
-				const gustAngle = gsap.utils.clamp(-24, 24, directionalPush);
+				// Positive dx (cursor moving right) pushes the hanging bottom right (negative skewX in SVG coords)
+				const gustSkew = gsap.utils.clamp(-20, 20, -dx * 0.55 * proximity);
+				// Subtle foreshortening as the paper flag billows outward in the wind, top stays pinned to the string
+				const billowScaleY = 1 - Math.min(0.06, Math.abs(gustSkew) * 0.003);
 
 				settleTimers.get(windGroup)?.kill();
 
 				gsap.to(windGroup, {
-					rotation: gustAngle,
-					y: upwardFlutter,
+					skewX: gustSkew,
+					scaleY: billowScaleY,
+					svgOrigin: origin,
 					duration: 0.2,
 					ease: 'power2.out',
 					overwrite: 'auto',
 				});
 
-				const settle = gsap.delayedCall(0.14, () => {
+				const settle = gsap.delayedCall(0.12, () => {
 					gsap.to(windGroup, {
-						rotation: 0,
-						y: 0,
-						duration: 1.55,
+						skewX: 0,
+						scaleY: 1,
+						svgOrigin: origin,
+						duration: 1.5,
 						ease: 'elastic.out(1, 0.28)',
 						overwrite: 'auto',
 					});
