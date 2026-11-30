@@ -160,6 +160,31 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 						<span class="gallery-count-text" data-gallery-count data-total={drawingCount}>
 							{drawingCount} {drawingCount === 1 ? 'drawing' : 'drawings'}
 						</span>
+
+						<button
+							type="button"
+							class="share-btn"
+							data-share-gallery
+							aria-label="Share gallery link"
+						>
+							<svg
+								viewBox="0 0 24 24"
+								width="15"
+								height="15"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<circle cx="18" cy="5" r="3" />
+								<circle cx="6" cy="12" r="3" />
+								<circle cx="18" cy="19" r="3" />
+								<path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+							</svg>
+							<span data-share-label>Share</span>
+						</button>
 					</div>
 
 					<div class="gallery-grid" data-gallery-grid>
@@ -239,25 +264,51 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 
 			<div class="dialog-footer">
 				<h2 class="drawing-caption" id="dialog-caption" data-dialog-caption></h2>
-				<a class="download-btn" data-dialog-download href="#" download>
-					<svg
-						class="download-icon"
-						viewBox="0 0 24 24"
-						width="18"
-						height="18"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2.5"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"
+				<div class="dialog-actions">
+					<button
+						type="button"
+						class="share-btn"
+						data-dialog-share
+						aria-label="Share this drawing"
 					>
-						<path d="M12 4v11" />
-						<path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
-						<path d="M5 19h14" />
-					</svg>
-					<span>Save GIF</span>
-				</a>
+						<svg
+							viewBox="0 0 24 24"
+							width="15"
+							height="15"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<circle cx="18" cy="5" r="3" />
+							<circle cx="6" cy="12" r="3" />
+							<circle cx="18" cy="19" r="3" />
+							<path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" />
+						</svg>
+						<span data-share-label>Share</span>
+					</button>
+					<a class="download-btn" data-dialog-download href="#" download>
+						<svg
+							class="download-icon"
+							viewBox="0 0 24 24"
+							width="18"
+							height="18"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.5"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M12 4v11" />
+							<path d="m7.5 10.5 4.5 4.5 4.5-4.5" />
+							<path d="M5 19h14" />
+						</svg>
+						<span>Save GIF</span>
+					</a>
+				</div>
 			</div>
 		</div>
 	</dialog>
@@ -280,6 +331,7 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 	const dialogImg = dialog?.querySelector<HTMLImageElement>('[data-dialog-img]');
 	const dialogCaption = dialog?.querySelector<HTMLElement>('[data-dialog-caption]');
 	const dialogDownload = dialog?.querySelector<HTMLAnchorElement>('[data-dialog-download]');
+	const dialogShare = dialog?.querySelector<HTMLButtonElement>('[data-dialog-share]');
 	const dialogClose = dialog?.querySelector<HTMLButtonElement>('[data-dialog-close]');
 
 	const searchInput = document.querySelector<HTMLInputElement>('[data-gallery-search]');
@@ -287,6 +339,7 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 	const authorButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-author-filter]'));
 	const galleryGrid = document.querySelector<HTMLElement>('[data-gallery-grid]');
 	const countBadge = document.querySelector<HTMLElement>('[data-gallery-count]');
+	const shareGalleryBtn = document.querySelector<HTMLButtonElement>('[data-share-gallery]');
 	const emptyFilter = document.querySelector<HTMLElement>('[data-empty-filter]');
 	const resetFilterBtn = document.querySelector<HTMLButtonElement>('[data-reset-filters]');
 
@@ -297,10 +350,74 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 
 	const getVisibleCards = () => cards.filter((card) => !card.classList.contains('is-filtered-out'));
 
-	const applyFilters = () => {
+	const buildShareUrl = (drawingId?: string) => {
+		const url = new URL(window.location.href);
+		url.search = '';
+		if (selectedAuthor) {
+			url.searchParams.set('artist', selectedAuthor);
+		}
+		const trimmedQuery = searchQuery.trim();
+		if (trimmedQuery) {
+			url.searchParams.set('q', trimmedQuery);
+		}
+		if (drawingId) {
+			url.searchParams.set('drawing', drawingId);
+		}
+		return url;
+	};
+
+	const syncUrlState = () => {
+		const nextUrl = buildShareUrl(dialog?.open ? currentCard?.id : undefined);
+		const relative = `${nextUrl.pathname}${nextUrl.search}${nextUrl.hash}`;
+		if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== relative) {
+			window.history.replaceState(null, '', relative);
+		}
+		if (shareGalleryBtn) {
+			shareGalleryBtn.setAttribute(
+				'aria-label',
+				selectedAuthor ? `Share ${selectedAuthor}’s drawings link` : 'Share gallery link',
+			);
+		}
+	};
+
+	const shareLink = async (btn: HTMLButtonElement | null, title: string, url: string) => {
+		if (!btn) return;
+		const label = btn.querySelector<HTMLElement>('[data-share-label]');
+
+		const flashCopied = () => {
+			if (!label) return;
+			const original = label.textContent ?? 'Share';
+			label.textContent = 'Copied!';
+			btn.classList.add('is-copied');
+			window.setTimeout(() => {
+				label.textContent = original;
+				btn.classList.remove('is-copied');
+			}, 1800);
+		};
+
+		if (navigator.share) {
+			try {
+				await navigator.share({ title, url });
+				return;
+			} catch (error) {
+				if (error instanceof DOMException && error.name === 'AbortError') {
+					return;
+				}
+			}
+		}
+
+		try {
+			await navigator.clipboard.writeText(url);
+			flashCopied();
+		} catch {
+			window.prompt('Copy this link to share:', url);
+		}
+	};
+
+	const applyFilters = ({ animate = true, syncUrl = true } = {}) => {
 		const normalizedQuery = searchQuery.trim().toLowerCase();
 		const prevHeight = galleryGrid ? galleryGrid.offsetHeight : 0;
-		const state = reducedMotion.matches ? null : Flip.getState(cards);
+		const state = animate && !reducedMotion.matches ? Flip.getState(cards) : null;
 		let visibleCount = 0;
 
 		for (const card of cards) {
@@ -372,7 +489,7 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 			const wasHidden = emptyFilter.hidden;
 			const shouldHide = visibleCount > 0;
 			emptyFilter.hidden = shouldHide;
-			if (wasHidden && !shouldHide && !reducedMotion.matches) {
+			if (animate && wasHidden && !shouldHide && !reducedMotion.matches) {
 				gsap.fromTo(
 					emptyFilter,
 					{ opacity: 0, y: 12, scale: 0.96 },
@@ -390,7 +507,7 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 
 			if (countBadge.textContent !== nextText) {
 				countBadge.textContent = nextText;
-				if (!reducedMotion.matches) {
+				if (animate && !reducedMotion.matches) {
 					gsap.fromTo(
 						countBadge,
 						{ opacity: 0.45, y: -3 },
@@ -399,16 +516,20 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 				}
 			}
 		}
+
+		if (syncUrl) {
+			syncUrlState();
+		}
 	};
 
-	const setSelectedAuthor = (author: string) => {
+	const setSelectedAuthor = (author: string, options?: { animate?: boolean; syncUrl?: boolean }) => {
 		selectedAuthor = author;
 		for (const btn of authorButtons) {
 			const isActive = (btn.dataset.authorFilter ?? '') === author;
 			btn.classList.toggle('is-active', isActive);
 			btn.setAttribute('aria-pressed', String(isActive));
 		}
-		applyFilters();
+		applyFilters(options);
 	};
 
 	for (const btn of authorButtons) {
@@ -437,6 +558,24 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 		}
 		searchQuery = '';
 		setSelectedAuthor('');
+	});
+
+	shareGalleryBtn?.addEventListener('click', () => {
+		const url = buildShareUrl().toString();
+		const title = selectedAuthor
+			? `${selectedAuthor}’s Drawings — Little Artists Gallery`
+			: 'Little Artists Gallery';
+		void shareLink(shareGalleryBtn, title, url);
+	});
+
+	dialogShare?.addEventListener('click', () => {
+		if (!currentCard) return;
+		const { title = '', author = '' } = currentCard.dataset;
+		const shareTitle = title
+			? `${title} by ${author} — Little Artists Gallery`
+			: `Drawing by ${author} — Little Artists Gallery`;
+		const url = buildShareUrl(currentCard.id).toString();
+		void shareLink(dialogShare, shareTitle, url);
 	});
 
 	const getCardOriginDelta = (card: HTMLElement | null) => {
@@ -513,6 +652,8 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 				{ opacity: 1, scale: 1, duration: 0.22, ease: 'power2.out', clearProps: 'transform,opacity' },
 			);
 		}
+
+		syncUrlState();
 	};
 
 	const closeDialog = () => {
@@ -553,7 +694,41 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 		if (dialogImg) {
 			dialogImg.removeAttribute('src');
 		}
+		syncUrlState();
 	});
+
+	const restoreFromUrl = () => {
+		const params = new URLSearchParams(window.location.search);
+		const artistParam = params.get('artist')?.trim() ?? '';
+		const queryParam = params.get('q') ?? '';
+		const drawingParam = params.get('drawing')?.trim() ?? '';
+
+		const matchedAuthor =
+			authorButtons
+				.map((btn) => btn.dataset.authorFilter ?? '')
+				.find((name) => name && name.toLowerCase() === artistParam.toLowerCase()) ?? '';
+
+		searchQuery = queryParam;
+		if (searchInput) {
+			searchInput.value = queryParam;
+		}
+
+		setSelectedAuthor(matchedAuthor, { animate: false, syncUrl: false });
+
+		if (drawingParam) {
+			const matchingCard = cards.find((card) => card.id === drawingParam);
+			if (matchingCard) {
+				showCardInDialog(matchingCard);
+			}
+		} else if (dialog?.open) {
+			dialog.close();
+		}
+
+		syncUrlState();
+	};
+
+	window.addEventListener('popstate', restoreFromUrl);
+	restoreFromUrl();
 
 	dialog?.addEventListener('click', (event) => {
 		if (event.target === dialog) {

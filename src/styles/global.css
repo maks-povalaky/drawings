@@ -259,6 +259,48 @@ body {
 	white-space: nowrap;
 }
 
+.share-btn {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.48rem 0.9rem;
+	border: 2px solid var(--ink);
+	border-radius: var(--radius-pill);
+	background: var(--surface);
+	box-shadow: var(--shadow-sm);
+	color: var(--ink);
+	font-family: var(--font-rounded);
+	font-size: 0.85rem;
+	font-weight: 800;
+	line-height: 1;
+	cursor: pointer;
+	transition:
+		transform 140ms ease,
+		box-shadow 140ms ease,
+		background-color 140ms ease;
+}
+
+.share-btn:hover {
+	background: var(--pastel-lavender);
+	transform: translate(-1px, -1px);
+	box-shadow: 4px 4px 0 var(--ink);
+}
+
+.share-btn:active {
+	transform: translate(1px, 1px);
+	box-shadow: 1px 1px 0 var(--ink);
+}
+
+.share-btn:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 2px;
+}
+
+.share-btn.is-copied {
+	background: var(--pastel-mint);
+}
+
 /* Gallery Grid */
 .gallery-section {
 	flex: 1;
@@ -837,10 +879,18 @@ body {
 
 .dialog-footer {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: 0.75rem 1rem;
 	padding: 0.1rem 0.25rem;
+}
+
+.dialog-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-shrink: 0;
 }
 
 @media (max-width: 640px) {
