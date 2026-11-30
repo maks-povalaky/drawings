@@ -439,16 +439,17 @@ body {
 	left: 0;
 	right: 0;
 	bottom: 0;
-	height: 98px;
+	height: 136px;
 	pointer-events: none;
-	overflow: hidden;
-	z-index: 20;
+	overflow-x: clip;
+	overflow-y: visible;
+	z-index: 1000;
 }
 
 .critter {
 	position: absolute;
 	left: 0;
-	bottom: 4px;
+	bottom: 8px;
 	opacity: 0;
 	visibility: hidden;
 	will-change: transform;
@@ -457,11 +458,12 @@ body {
 
 .critter svg {
 	display: block;
+	overflow: visible;
 }
 
 @media (max-width: 640px) {
 	.critter-track {
-		height: 78px;
+		height: 108px;
 	}
 
 	.critter svg {
