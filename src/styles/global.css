@@ -433,7 +433,48 @@ body {
 	text-underline-offset: 3px;
 }
 
+/* Bottom running critters (T-Rex & Unicorn) */
+.critter-track {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 98px;
+	pointer-events: none;
+	overflow: hidden;
+	z-index: 20;
+}
+
+.critter {
+	position: absolute;
+	left: 0;
+	bottom: 4px;
+	opacity: 0;
+	visibility: hidden;
+	will-change: transform;
+	filter: drop-shadow(3px 3px 0 rgba(43, 41, 56, 0.14));
+}
+
+.critter svg {
+	display: block;
+}
+
+@media (max-width: 640px) {
+	.critter-track {
+		height: 78px;
+	}
+
+	.critter svg {
+		width: 86px;
+		height: auto;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
+	.critter-track {
+		display: none;
+	}
+
 	.drawing-card,
 	.drawing-gif,
 	.download-btn,

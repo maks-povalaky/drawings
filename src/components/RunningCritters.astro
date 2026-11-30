@@ -1,0 +1,462 @@
+---
+// Playful pastel T-Rex and Unicorn that randomly trot across the bottom of the screen
+---
+
+<div class="critter-track" aria-hidden="true" data-critter-track>
+	<!-- Cute Pastel T-Rex -->
+	<div class="critter critter--trex" data-critter="trex">
+		<svg viewBox="0 0 132 96" width="112" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+			<!-- Tiny dust puffs -->
+			<g data-puffs>
+				<circle data-puff cx="16" cy="82" r="5" fill="#FFE999" stroke="#2B2938" stroke-width="2" />
+				<circle data-puff cx="7" cy="75" r="3.5" fill="#FFFBF5" stroke="#2B2938" stroke-width="2" />
+			</g>
+
+			<g data-body>
+				<!-- Back leg -->
+				<g data-leg="b" style="transform-origin: 54px 66px;">
+					<path
+						d="M48 62v17c0 3.5 2.5 5.5 6 5.5h7c2.5 0 4-1.6 4-3.8 0-2-1.5-3.2-3.5-3.2h-2.5V62"
+						fill="#9ADBC0"
+						stroke="#2B2938"
+						stroke-width="3"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</g>
+
+				<!-- Wiggly tail + tail spike -->
+				<g data-tail style="transform-origin: 45px 59px;">
+					<path
+						d="M27 53 20 45l11 2"
+						fill="#FFE999"
+						stroke="#2B2938"
+						stroke-width="2.5"
+						stroke-linejoin="round"
+					/>
+					<path
+						d="M46 54C30 56 18 52 10 41c2 15 14 25 38 25"
+						fill="#BCEAD5"
+						stroke="#2B2938"
+						stroke-width="3"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</g>
+
+				<!-- Cute dorsal spikes -->
+				<path
+					d="M52 40 44 33l11-2M60 28 53 20l11-1M71 17 67 9l10 4"
+					fill="#FFE999"
+					stroke="#2B2938"
+					stroke-width="2.5"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Main chunky body + happy T-Rex head -->
+				<path
+					d="M44 55c0-13 9-21 17-26 3-11 11-17 24-17 16 0 28 8 28 20 0 9-7 15-18 15h-9c-2 2-3 4-3 7 0 11-8 17-20 17-12 0-19-6-19-16Z"
+					fill="#BCEAD5"
+					stroke="#2B2938"
+					stroke-width="3"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Buttercup tummy patch -->
+				<path
+					d="M68 47c7 4 10 11 7 18-4 4-11 5-16 3 4-6 6-14 9-21Z"
+					fill="#FFE999"
+				/>
+
+				<!-- Tiny stubby T-Rex arm -->
+				<path
+					d="M78 51c6 0 10 1.5 11 4.5.8 2.2-1.2 4-3.5 3.5l-7.5-1.5"
+					fill="#BCEAD5"
+					stroke="#2B2938"
+					stroke-width="3"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Front leg -->
+				<g data-leg="a" style="transform-origin: 64px 66px;">
+					<path
+						d="M58 63v17c0 3.5 2.5 5.5 6 5.5h7.5c2.5 0 4-1.6 4-3.8 0-2-1.5-3.2-3.5-3.2h-3V63"
+						fill="#BCEAD5"
+						stroke="#2B2938"
+						stroke-width="3"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</g>
+
+				<!-- Eye, sparkle, rosy cheek, happy smile + tiny tooth -->
+				<circle cx="88" cy="25" r="4.3" fill="#2B2938" />
+				<circle cx="89.6" cy="23.4" r="1.5" fill="#FFFFFF" />
+				<ellipse cx="81" cy="33" rx="4.5" ry="2.8" fill="#FFC7B2" />
+				<path d="M98 37l2.5 4.2 2.8-3.8" fill="#FFFFFF" stroke="#2B2938" stroke-width="2" stroke-linejoin="round" />
+				<path
+					d="M92 35c5 4 13 4 18-1"
+					stroke="#2B2938"
+					stroke-width="2.8"
+					stroke-linecap="round"
+				/>
+			</g>
+		</svg>
+	</div>
+
+	<!-- Cute Pastel Unicorn -->
+	<div class="critter critter--unicorn" data-critter="unicorn">
+		<svg viewBox="0 0 132 96" width="114" height="82" fill="none" xmlns="http://www.w3.org/2000/svg">
+			<!-- Trailing magic sparkles -->
+			<g data-puffs>
+				<path
+					data-puff
+					d="M14 40l1.8 4.2L20 46l-4.2 1.8L14 52l-1.8-4.2L8 46l4.2-1.8L14 40Z"
+					fill="#FFE999"
+					stroke="#2B2938"
+					stroke-width="1.8"
+					stroke-linejoin="round"
+				/>
+				<path
+					data-puff
+					d="M22 60l1.3 3L26.5 64.5l-3.2 1.3-1.3 3.2-1.3-3.2-3.2-1.3 3.2-1.5 1.3-3Z"
+					fill="#FFCFE2"
+					stroke="#2B2938"
+					stroke-width="1.6"
+					stroke-linejoin="round"
+				/>
+				<circle data-puff cx="10" cy="64" r="2.8" fill="#BFE2FF" stroke="#2B2938" stroke-width="1.6" />
+			</g>
+
+			<g data-body>
+				<!-- Pastel rainbow tail -->
+				<g data-tail style="transform-origin: 36px 52px;">
+					<path
+						d="M37 49c-9-3-18 1-21 10 6 3 13 2 18-2"
+						fill="#FFCFE2"
+						stroke="#2B2938"
+						stroke-width="2.8"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+					<path
+						d="M36 53c-8 1-15 6-16 14 7 1 13-2 17-7"
+						fill="#DDD0FF"
+						stroke="#2B2938"
+						stroke-width="2.8"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+					<path
+						d="M38 57c-5 4-9 9-8 14 6 0 10-4 11-9"
+						fill="#BFE2FF"
+						stroke="#2B2938"
+						stroke-width="2.6"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+				</g>
+
+				<!-- Back legs -->
+				<g data-leg="b" style="transform-origin: 45px 65px;">
+					<path
+						d="M41 61v21h8V61"
+						fill="#F4EEFF"
+						stroke="#2B2938"
+						stroke-width="3"
+						stroke-linejoin="round"
+					/>
+					<rect x="41" y="77" width="8.5" height="6" rx="2" fill="#FFE999" stroke="#2B2938" stroke-width="2.6" />
+				</g>
+				<g data-leg="b" style="transform-origin: 73px 65px;">
+					<path
+						d="M69 61v21h8V61"
+						fill="#F4EEFF"
+						stroke="#2B2938"
+						stroke-width="3"
+						stroke-linejoin="round"
+					/>
+					<rect x="69" y="77" width="8.5" height="6" rx="2" fill="#FFE999" stroke="#2B2938" stroke-width="2.6" />
+				</g>
+
+				<!-- Pastel rainbow mane behind neck -->
+				<path
+					d="M78 24c-10-1-16 6-14 15-8 2-11 9-7 16 7 0 13-3 17-8"
+					fill="#DDD0FF"
+					stroke="#2B2938"
+					stroke-width="2.8"
+					stroke-linejoin="round"
+				/>
+				<path
+					d="M80 28c-8 1-12 6-10 13-5 2-7 7-4 12 6-1 11-4 14-8"
+					fill="#FFCFE2"
+					stroke="#2B2938"
+					stroke-width="2.6"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Plump unicorn body + arched neck + snout -->
+				<path
+					d="M36 55c0-10 9-16 24-16h12c3-11 10-19 22-19 10 0 18 6 19 15 1 6-3 12-10 13-6 1-11-1-15-4-1 5-2 10-3 14-1 7-6 10-16 10H51c-10 0-15-5-15-13Z"
+					fill="#FFFFFF"
+					stroke="#2B2938"
+					stroke-width="3"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Tiny star flank mark -->
+				<path
+					d="M52 49l1.4 3.4 3.6 1.4-3.6 1.4L52 58.6l-1.4-3.4-3.6-1.4 3.6-1.4L52 49Z"
+					fill="#FFE999"
+					stroke="#2B2938"
+					stroke-width="1.6"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Cute ear -->
+				<path
+					d="M84 22l-2-10 9 7"
+					fill="#FFFFFF"
+					stroke="#2B2938"
+					stroke-width="2.8"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<path d="M84.5 20l-1-5.5 4.5 3.8" fill="#FFCFE2" />
+
+				<!-- Magic golden horn -->
+				<path
+					d="M95 21 110 5l-7 19"
+					fill="#FFE999"
+					stroke="#2B2938"
+					stroke-width="2.8"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+				<path
+					d="M99 17l5 1.5M103 12l4 1.2"
+					stroke="#2B2938"
+					stroke-width="2"
+					stroke-linecap="round"
+				/>
+
+				<!-- Forehead mane tuft -->
+				<path
+					d="M87 20c5-3 10-1 11 4-4 1-8 0-11-4Z"
+					fill="#BFE2FF"
+					stroke="#2B2938"
+					stroke-width="2.4"
+					stroke-linejoin="round"
+				/>
+
+				<!-- Front legs -->
+				<g data-leg="a" style="transform-origin: 50px 65px;">
+					<path
+						d="M46 62v21h8.5V62"
+						fill="#FFFFFF"
+						stroke="#2B2938"
+						stroke-width="3"
+						stroke-linejoin="round"
+					/>
+					<rect x="46" y="78" width="8.5" height="6" rx="2" fill="#FFE999" stroke="#2B2938" stroke-width="2.6" />
+				</g>
+				<g data-leg="a" style="transform-origin: 78px 65px;">
+					<path
+						d="M74 62v21h8.5V62"
+						fill="#FFFFFF"
+						stroke="#2B2938"
+						stroke-width="3"
+						stroke-linejoin="round"
+					/>
+					<rect x="74" y="78" width="8.5" height="6" rx="2" fill="#FFE999" stroke="#2B2938" stroke-width="2.6" />
+				</g>
+
+				<!-- Eye, sparkle, rosy cheek, sweet smile -->
+				<circle cx="96" cy="30" r="3.8" fill="#2B2938" />
+				<circle cx="97.4" cy="28.6" r="1.3" fill="#FFFFFF" />
+				<ellipse cx="91" cy="37" rx="4.2" ry="2.6" fill="#FFCFE2" />
+				<path
+					d="M104 39c3 2.5 6.5 2 8.5-.5"
+					stroke="#2B2938"
+					stroke-width="2.5"
+					stroke-linecap="round"
+				/>
+			</g>
+		</svg>
+	</div>
+</div>
+
+<script>
+	import gsap from 'gsap';
+
+	const mm = gsap.matchMedia();
+
+	mm.add('(prefers-reduced-motion: no-preference)', () => {
+		const cards = document.querySelectorAll<HTMLElement>('[data-drawing-card]');
+		if (cards.length > 0) {
+			gsap.from(cards, {
+				y: 20,
+				opacity: 0,
+				duration: 0.45,
+				stagger: 0.06,
+				ease: 'back.out(1.4)',
+				clearProps: 'transform,opacity',
+			});
+		}
+
+		const critters = Array.from(document.querySelectorAll<HTMLElement>('[data-critter]'));
+		if (critters.length === 0) return;
+
+		let lastIndex = -1;
+		let activeRun: gsap.core.Timeline | null = null;
+		let activeLoops: gsap.core.Tween[] = [];
+		let pendingCall: gsap.core.Tween | null = null;
+
+		const cleanupActiveLoops = () => {
+			for (const tween of activeLoops) {
+				tween.kill();
+			}
+			activeLoops = [];
+		};
+
+		const pickNextCritter = () => {
+			if (critters.length === 1) return critters[0];
+			// Favor alternating while still feeling pleasantly random
+			const nextIndex =
+				lastIndex >= 0 && Math.random() < 0.72
+					? (lastIndex + 1) % critters.length
+					: Math.floor(Math.random() * critters.length);
+			lastIndex = nextIndex;
+			return critters[nextIndex];
+		};
+
+		const runAcross = () => {
+			const critter = pickNextCritter();
+			const isUnicorn = critter.dataset.critter === 'unicorn';
+			const body = critter.querySelector('[data-body]');
+			const legsA = critter.querySelectorAll('[data-leg="a"]');
+			const legsB = critter.querySelectorAll('[data-leg="b"]');
+			const tail = critter.querySelector('[data-tail]');
+			const puffs = critter.querySelectorAll('[data-puff]');
+
+			const startX = -150;
+			const endX = window.innerWidth + 150;
+			const distance = endX - startX;
+			const speedPxPerSec = isUnicorn ? gsap.utils.random(165, 200) : gsap.utils.random(135, 165);
+			const duration = gsap.utils.clamp(5.2, 10.5, distance / speedPxPerSec);
+
+			gsap.set(critter, { x: startX, y: 0, autoAlpha: 1 });
+
+			// Rhythmic bouncy trot / prance
+			if (body) {
+				activeLoops.push(
+					gsap.fromTo(
+						body,
+						{ y: 0, rotation: isUnicorn ? -4 : -3 },
+						{
+							y: isUnicorn ? -15 : -10,
+							rotation: isUnicorn ? 5 : 4,
+							duration: isUnicorn ? 0.24 : 0.28,
+							ease: 'sine.inOut',
+							repeat: -1,
+							yoyo: true,
+						},
+					),
+				);
+			}
+
+			if (legsA.length > 0) {
+				activeLoops.push(
+					gsap.fromTo(
+						legsA,
+						{ rotation: -22 },
+						{
+							rotation: 22,
+							duration: isUnicorn ? 0.22 : 0.26,
+							ease: 'sine.inOut',
+							repeat: -1,
+							yoyo: true,
+						},
+					),
+				);
+			}
+
+			if (legsB.length > 0) {
+				activeLoops.push(
+					gsap.fromTo(
+						legsB,
+						{ rotation: 22 },
+						{
+							rotation: -22,
+							duration: isUnicorn ? 0.22 : 0.26,
+							ease: 'sine.inOut',
+							repeat: -1,
+							yoyo: true,
+						},
+					),
+				);
+			}
+
+			if (tail) {
+				activeLoops.push(
+					gsap.fromTo(
+						tail,
+						{ rotation: -10 },
+						{
+							rotation: 12,
+							duration: 0.3,
+							ease: 'sine.inOut',
+							repeat: -1,
+							yoyo: true,
+						},
+					),
+				);
+			}
+
+			if (puffs.length > 0) {
+				activeLoops.push(
+					gsap.fromTo(
+						puffs,
+						{ scale: 0.4, opacity: 0, x: 4, y: 2, transformOrigin: 'center center' },
+						{
+							scale: 1.15,
+							opacity: 0.95,
+							x: -10,
+							y: -7,
+							duration: 0.48,
+							stagger: 0.14,
+							ease: 'power1.out',
+							repeat: -1,
+							repeatDelay: 0.12,
+						},
+					),
+				);
+			}
+
+			activeRun = gsap.timeline({
+				onComplete: () => {
+					cleanupActiveLoops();
+					gsap.set(critter, { autoAlpha: 0 });
+					pendingCall = gsap.delayedCall(gsap.utils.random(6.5, 14), runAcross);
+				},
+			});
+
+			activeRun.to(critter, {
+				x: endX,
+				duration,
+				ease: 'none',
+			});
+		};
+
+		// First friendly cameo a couple seconds after load
+		pendingCall = gsap.delayedCall(gsap.utils.random(2, 4), runAcross);
+
+		return () => {
+			pendingCall?.kill();
+			activeRun?.kill();
+			cleanupActiveLoops();
+		};
+	});
+</script>

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import DrawingCard from '../components/DrawingCard.astro';
+import RunningCritters from '../components/RunningCritters.astro';
 
 const drawings = await getCollection('drawings');
 const drawingCount = drawings.length;
@@ -78,6 +79,7 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 			</div>
 		</footer>
 	</div>
+	<RunningCritters />
 </Layout>
 
 <script>
