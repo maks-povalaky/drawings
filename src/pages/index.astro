@@ -29,29 +29,47 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 			</p>
 			{SUBMIT_FORM_URL && (
 				<div class="hero-actions">
-					<a
-						class="submit-btn"
-						href={SUBMIT_FORM_URL}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
+					<div class="submit-btn-wrap">
+						<a
+							class="submit-btn"
+							href={SUBMIT_FORM_URL}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<svg
+								class="submit-icon"
+								viewBox="0 0 24 24"
+								width="17"
+								height="17"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.5"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<path d="M12 20h9" />
+								<path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+							</svg>
+							<span>Submit a drawing</span>
+						</a>
 						<svg
-							class="submit-icon"
+							class="submit-glint"
 							viewBox="0 0 24 24"
-							width="17"
-							height="17"
+							width="20"
+							height="20"
 							fill="none"
-							stroke="currentColor"
-							stroke-width="2.5"
-							stroke-linecap="round"
-							stroke-linejoin="round"
 							aria-hidden="true"
 						>
-							<path d="M12 20h9" />
-							<path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+							<path
+								d="M12 2 14.4 9.6 22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"
+								fill="#FFE999"
+								stroke="#2B2938"
+								stroke-width="2"
+								stroke-linejoin="round"
+							/>
 						</svg>
-						<span>Submit a drawing</span>
-					</a>
+					</div>
 					<span class="submit-note">Opens Google Forms</span>
 				</div>
 			)}

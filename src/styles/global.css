@@ -139,7 +139,14 @@ body {
 	gap: 0.35rem;
 }
 
+.submit-btn-wrap {
+	position: relative;
+	display: inline-flex;
+}
+
 .submit-btn {
+	position: relative;
+	overflow: hidden;
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
@@ -160,6 +167,32 @@ body {
 		background-color 140ms ease;
 }
 
+.submit-btn::after {
+	content: '';
+	position: absolute;
+	inset: -4px auto -4px 0;
+	width: 48px;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgba(255, 255, 255, 0.82) 22%,
+		rgba(255, 255, 255, 0.82) 56%,
+		transparent 56%,
+		transparent 68%,
+		rgba(255, 255, 255, 0.72) 68%,
+		rgba(255, 255, 255, 0.72) 82%,
+		transparent 82%
+	);
+	transform: translateX(-160%) skewX(-24deg);
+	pointer-events: none;
+	animation: jewel-sheen 4.4s ease-in-out infinite;
+}
+
+.submit-btn > * {
+	position: relative;
+	z-index: 1;
+}
+
 .submit-btn:hover {
 	background: var(--pastel-butter);
 	transform: translate(-1px, -1px);
@@ -174,6 +207,43 @@ body {
 .submit-btn:focus-visible {
 	outline: 3px solid var(--ink);
 	outline-offset: 2px;
+}
+
+.submit-glint {
+	position: absolute;
+	top: -9px;
+	right: -7px;
+	pointer-events: none;
+	transform: scale(0) rotate(-35deg);
+	animation: jewel-sparkle 4.4s ease-in-out infinite;
+}
+
+@keyframes jewel-sheen {
+	0%,
+	66% {
+		transform: translateX(-160%) skewX(-24deg);
+	}
+	86%,
+	100% {
+		transform: translateX(480%) skewX(-24deg);
+	}
+}
+
+@keyframes jewel-sparkle {
+	0%,
+	76% {
+		transform: scale(0) rotate(-35deg);
+		opacity: 0;
+	}
+	84% {
+		transform: scale(1.1) rotate(10deg);
+		opacity: 1;
+	}
+	93%,
+	100% {
+		transform: scale(0) rotate(50deg);
+		opacity: 0;
+	}
 }
 
 .submit-note {
@@ -824,7 +894,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.critter-track {
+	.critter-track,
+	.submit-glint {
+		display: none;
+	}
+
+	.submit-btn::after {
+		animation: none;
 		display: none;
 	}
 
