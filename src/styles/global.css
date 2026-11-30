@@ -176,10 +176,6 @@ body {
 	outline-offset: 2px;
 }
 
-.external-icon {
-	opacity: 0.72;
-}
-
 .submit-note {
 	font-size: 0.78rem;
 	color: var(--ink-muted);
