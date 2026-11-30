@@ -41,9 +41,16 @@ const playLabel = title ? `Animate ${title} by ${author}` : `Animate drawing by 
 			decoding="async"
 		/>
 		<span class="motion-pill" aria-hidden="true">
-			<span class="motion-icon motion-icon--play">▶</span>
-			<span class="motion-label motion-label--play">Play</span>
-			<span class="motion-label motion-label--loading">Loading…</span>
+			<svg
+				class="motion-icon"
+				viewBox="0 0 24 24"
+				width="15"
+				height="15"
+				fill="currentColor"
+				aria-hidden="true"
+			>
+				<path d="M7.5 5.4c0-1.15 1.25-1.86 2.24-1.27l9.8 5.8c.96.57.96 1.97 0 2.54l-9.8 5.8c-.99.59-2.24-.12-2.24-1.27V5.4Z" />
+			</svg>
 		</span>
 	</button>
 
