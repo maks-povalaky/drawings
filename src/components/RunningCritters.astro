@@ -14,9 +14,9 @@
 
 			<g data-body>
 				<!-- Back leg -->
-				<g data-leg="b" style="transform-origin: 54px 66px;">
+				<g data-leg="b">
 					<path
-						d="M48 62v17c0 3.5 2.5 5.5 6 5.5h7c2.5 0 4-1.6 4-3.8 0-2-1.5-3.2-3.5-3.2h-2.5V62"
+						d="M48 59v20c0 3.5 2.5 5.5 6 5.5h7c2.5 0 4-1.6 4-3.8 0-2-1.5-3.2-3.5-3.2h-2.5V59Z"
 						fill="#9ADBC0"
 						stroke="#2B2938"
 						stroke-width="3"
@@ -26,7 +26,7 @@
 				</g>
 
 				<!-- Wiggly tail + tail spike -->
-				<g data-tail style="transform-origin: 45px 59px;">
+				<g data-tail>
 					<path
 						d="M27 53 20 45l11 2"
 						fill="#FFE999"
@@ -80,9 +80,9 @@
 				/>
 
 				<!-- Front leg -->
-				<g data-leg="a" style="transform-origin: 64px 66px;">
+				<g data-leg="a">
 					<path
-						d="M58 63v17c0 3.5 2.5 5.5 6 5.5h7.5c2.5 0 4-1.6 4-3.8 0-2-1.5-3.2-3.5-3.2h-3V63"
+						d="M58 60v20c0 3.5 2.5 5.5 6 5.5h7.5c2.5 0 4-1.6 4-3.8 0-2-1.5-3.2-3.5-3.2h-3V60"
 						fill="#BCEAD5"
 						stroke="#2B2938"
 						stroke-width="3"
@@ -132,7 +132,7 @@
 
 			<g data-body>
 				<!-- Pastel rainbow tail -->
-				<g data-tail style="transform-origin: 36px 52px;">
+				<g data-tail>
 					<path
 						d="M37 49c-9-3-18 1-21 10 6 3 13 2 18-2"
 						fill="#FFCFE2"
@@ -160,9 +160,9 @@
 				</g>
 
 				<!-- Back legs -->
-				<g data-leg="b" style="transform-origin: 45px 65px;">
+				<g data-leg="b">
 					<path
-						d="M41 61v21h8V61"
+						d="M41 58v24h8V58Z"
 						fill="#F4EEFF"
 						stroke="#2B2938"
 						stroke-width="3"
@@ -170,9 +170,9 @@
 					/>
 					<rect x="41" y="77" width="8.5" height="6" rx="2" fill="#FFE999" stroke="#2B2938" stroke-width="2.6" />
 				</g>
-				<g data-leg="b" style="transform-origin: 73px 65px;">
+				<g data-leg="b">
 					<path
-						d="M69 61v21h8V61"
+						d="M69 58v24h8V58Z"
 						fill="#F4EEFF"
 						stroke="#2B2938"
 						stroke-width="3"
@@ -252,9 +252,9 @@
 				/>
 
 				<!-- Front legs -->
-				<g data-leg="a" style="transform-origin: 50px 65px;">
+				<g data-leg="a">
 					<path
-						d="M46 62v21h8.5V62"
+						d="M46 59v24h8.5V59"
 						fill="#FFFFFF"
 						stroke="#2B2938"
 						stroke-width="3"
@@ -262,9 +262,9 @@
 					/>
 					<rect x="46" y="78" width="8.5" height="6" rx="2" fill="#FFE999" stroke="#2B2938" stroke-width="2.6" />
 				</g>
-				<g data-leg="a" style="transform-origin: 78px 65px;">
+				<g data-leg="a">
 					<path
-						d="M74 62v21h8.5V62"
+						d="M74 59v24h8.5V59"
 						fill="#FFFFFF"
 						stroke="#2B2938"
 						stroke-width="3"
@@ -354,10 +354,11 @@
 				activeLoops.push(
 					gsap.fromTo(
 						body,
-						{ y: 0, rotation: isUnicorn ? -4 : -3 },
+						{ y: 0, rotation: isUnicorn ? -4 : -3, transformOrigin: '50% 65%' },
 						{
 							y: isUnicorn ? -15 : -10,
 							rotation: isUnicorn ? 5 : 4,
+							transformOrigin: '50% 65%',
 							duration: isUnicorn ? 0.24 : 0.28,
 							ease: 'sine.inOut',
 							repeat: -1,
@@ -371,9 +372,10 @@
 				activeLoops.push(
 					gsap.fromTo(
 						legsA,
-						{ rotation: -22 },
+						{ rotation: -20, transformOrigin: '45% 8%' },
 						{
-							rotation: 22,
+							rotation: 20,
+							transformOrigin: '45% 8%',
 							duration: isUnicorn ? 0.22 : 0.26,
 							ease: 'sine.inOut',
 							repeat: -1,
@@ -387,9 +389,10 @@
 				activeLoops.push(
 					gsap.fromTo(
 						legsB,
-						{ rotation: 22 },
+						{ rotation: 20, transformOrigin: '45% 8%' },
 						{
-							rotation: -22,
+							rotation: -20,
+							transformOrigin: '45% 8%',
 							duration: isUnicorn ? 0.22 : 0.26,
 							ease: 'sine.inOut',
 							repeat: -1,
@@ -403,9 +406,10 @@
 				activeLoops.push(
 					gsap.fromTo(
 						tail,
-						{ rotation: -10 },
+						{ rotation: -10, transformOrigin: '95% 55%' },
 						{
 							rotation: 12,
+							transformOrigin: '95% 55%',
 							duration: 0.3,
 							ease: 'sine.inOut',
 							repeat: -1,
