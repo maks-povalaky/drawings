@@ -6,6 +6,9 @@ import RunningCritters from '../components/RunningCritters.astro';
 
 const drawings = await getCollection('drawings');
 const drawingCount = drawings.length;
+const authors = Array.from(new Set(drawings.map((entry) => entry.data.author))).sort((a, b) =>
+	a.localeCompare(b),
+);
 
 // Public GitHub repository for transparency
 const REPO_URL = 'https://github.com/maks-povalaky/drawings';
@@ -25,7 +28,7 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 				your favorites anytime.
 			</p>
 			{drawingCount > 0 && (
-				<p class="gallery-count">
+				<p class="gallery-count" data-gallery-count data-total={drawingCount}>
 					{drawingCount} {drawingCount === 1 ? 'drawing' : 'drawings'} on the wall
 				</p>
 			)}
@@ -42,17 +45,99 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 					</p>
 				</section>
 			) : (
-				<div class="gallery-grid">
-					{drawings.map(({ data }) => (
-						<DrawingCard
-							id={data.id}
-							author={data.author}
-							file={data.file}
-							title={data.title}
-							alt={data.alt}
-						/>
-					))}
-				</div>
+				<>
+					<div class="gallery-controls" role="search" aria-label="Filter drawings">
+						<div class="search-field">
+							<svg
+								class="search-icon"
+								viewBox="0 0 24 24"
+								width="17"
+								height="17"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2.6"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"
+							>
+								<circle cx="11" cy="11" r="7" />
+								<path d="m20 20-3.5-3.5" />
+							</svg>
+							<input
+								type="search"
+								class="search-input"
+								data-gallery-search
+								placeholder="Search by name or drawing…"
+								aria-label="Search drawings by artist name or title"
+								autocomplete="off"
+							/>
+							<button
+								type="button"
+								class="search-clear"
+								data-search-clear
+								aria-label="Clear search"
+								hidden
+							>
+								<svg
+									viewBox="0 0 24 24"
+									width="14"
+									height="14"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2.8"
+									stroke-linecap="round"
+									aria-hidden="true"
+								>
+									<path d="M6 6l12 12M18 6 6 18" />
+								</svg>
+							</button>
+						</div>
+
+						{authors.length > 1 && (
+							<div class="author-filters" role="group" aria-label="Filter by artist">
+								<button
+									type="button"
+									class="filter-pill is-active"
+									data-author-filter=""
+									aria-pressed="true"
+								>
+									All
+								</button>
+								{authors.map((author) => (
+									<button
+										type="button"
+										class="filter-pill"
+										data-author-filter={author}
+										aria-pressed="false"
+									>
+										{author}
+									</button>
+								))}
+							</div>
+						)}
+					</div>
+
+					<div class="gallery-grid" data-gallery-grid>
+						{drawings.map(({ data }) => (
+							<DrawingCard
+								id={data.id}
+								author={data.author}
+								file={data.file}
+								title={data.title}
+								alt={data.alt}
+							/>
+						))}
+					</div>
+
+					<section class="empty-state empty-state--filtered" data-empty-filter hidden>
+						<div class="empty-doodle" aria-hidden="true">🔍</div>
+						<h2>No matching drawings</h2>
+						<p>Try a different name or clear the filter to see the whole wall.</p>
+						<button type="button" class="reset-filter-btn" data-reset-filters>
+							Show all drawings
+						</button>
+					</section>
+				</>
 			)}
 		</main>
 
@@ -148,14 +233,97 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 	const dialogDownload = dialog?.querySelector<HTMLAnchorElement>('[data-dialog-download]');
 	const dialogClose = dialog?.querySelector<HTMLButtonElement>('[data-dialog-close]');
 
-	let currentIndex = -1;
+	const searchInput = document.querySelector<HTMLInputElement>('[data-gallery-search]');
+	const searchClear = document.querySelector<HTMLButtonElement>('[data-search-clear]');
+	const authorButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-author-filter]'));
+	const countBadge = document.querySelector<HTMLElement>('[data-gallery-count]');
+	const emptyFilter = document.querySelector<HTMLElement>('[data-empty-filter]');
+	const resetFilterBtn = document.querySelector<HTMLButtonElement>('[data-reset-filters]');
 
-	const showCardInDialog = (index: number) => {
+	let selectedAuthor = '';
+	let searchQuery = '';
+	let currentCard: HTMLElement | null = null;
+
+	const getVisibleCards = () => cards.filter((card) => !card.hidden);
+
+	const applyFilters = () => {
+		const normalizedQuery = searchQuery.trim().toLowerCase();
+		let visibleCount = 0;
+
+		for (const card of cards) {
+			const author = card.dataset.author ?? '';
+			const title = card.dataset.title ?? '';
+			const matchesAuthor = !selectedAuthor || author === selectedAuthor;
+			const matchesQuery =
+				!normalizedQuery ||
+				author.toLowerCase().includes(normalizedQuery) ||
+				title.toLowerCase().includes(normalizedQuery);
+			const isVisible = matchesAuthor && matchesQuery;
+			card.hidden = !isVisible;
+			if (isVisible) visibleCount += 1;
+		}
+
+		if (searchClear) {
+			searchClear.hidden = searchQuery.length === 0;
+		}
+
+		if (emptyFilter) {
+			emptyFilter.hidden = visibleCount > 0;
+		}
+
+		if (countBadge) {
+			const total = Number(countBadge.dataset.total ?? cards.length);
+			const isFiltered = Boolean(selectedAuthor || normalizedQuery);
+			if (isFiltered) {
+				countBadge.textContent = `Showing ${visibleCount} of ${total} ${total === 1 ? 'drawing' : 'drawings'}`;
+			} else {
+				countBadge.textContent = `${total} ${total === 1 ? 'drawing' : 'drawings'} on the wall`;
+			}
+		}
+	};
+
+	const setSelectedAuthor = (author: string) => {
+		selectedAuthor = author;
+		for (const btn of authorButtons) {
+			const isActive = (btn.dataset.authorFilter ?? '') === author;
+			btn.classList.toggle('is-active', isActive);
+			btn.setAttribute('aria-pressed', String(isActive));
+		}
+		applyFilters();
+	};
+
+	for (const btn of authorButtons) {
+		btn.addEventListener('click', () => {
+			const author = btn.dataset.authorFilter ?? '';
+			setSelectedAuthor(author === selectedAuthor ? '' : author);
+		});
+	}
+
+	searchInput?.addEventListener('input', () => {
+		searchQuery = searchInput.value;
+		applyFilters();
+	});
+
+	searchClear?.addEventListener('click', () => {
+		if (!searchInput) return;
+		searchInput.value = '';
+		searchQuery = '';
+		applyFilters();
+		searchInput.focus();
+	});
+
+	resetFilterBtn?.addEventListener('click', () => {
+		if (searchInput) {
+			searchInput.value = '';
+		}
+		searchQuery = '';
+		setSelectedAuthor('');
+	});
+
+	const showCardInDialog = (card: HTMLElement) => {
 		if (!dialog || !dialogImg || !dialogCaption || !dialogDownload) return;
-		const card = cards[index];
-		if (!card) return;
 
-		currentIndex = index;
+		currentCard = card;
 		const { title = '', author = '', gifUrl = '', downloadUrl = '', file = '', alt = '' } = card.dataset;
 		const accent = getComputedStyle(card).getPropertyValue('--card-accent').trim();
 		if (accent) {
@@ -201,7 +369,7 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 	};
 
 	dialog?.addEventListener('close', () => {
-		currentIndex = -1;
+		currentCard = null;
 		if (dialogImg) {
 			dialogImg.removeAttribute('src');
 		}
@@ -214,19 +382,23 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 	});
 
 	dialog?.addEventListener('keydown', (event) => {
-		if (cards.length < 2 || currentIndex < 0) return;
+		const visible = getVisibleCards();
+		if (visible.length < 2 || !currentCard) return;
+		const currentIdx = visible.indexOf(currentCard);
+		if (currentIdx < 0) return;
+
 		if (event.key === 'ArrowRight') {
 			event.preventDefault();
-			showCardInDialog((currentIndex + 1) % cards.length);
+			showCardInDialog(visible[(currentIdx + 1) % visible.length]);
 		} else if (event.key === 'ArrowLeft') {
 			event.preventDefault();
-			showCardInDialog((currentIndex - 1 + cards.length) % cards.length);
+			showCardInDialog(visible[(currentIdx - 1 + visible.length) % visible.length]);
 		}
 	});
 
 	dialogClose?.addEventListener('click', closeDialog);
 
-	for (const [index, card] of cards.entries()) {
+	for (const card of cards) {
 		const toggle = card.querySelector<HTMLButtonElement>('[data-drawing-toggle]');
 		const gifImg = card.querySelector<HTMLImageElement>('[data-gif-src]');
 		if (!toggle || !gifImg) continue;
@@ -293,7 +465,7 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 
 		toggle.addEventListener('click', () => {
 			stopPlaying();
-			showCardInDialog(index);
+			showCardInDialog(card);
 		});
 	}
 </script>
