@@ -238,25 +238,14 @@ body {
 	background: var(--card-accent);
 }
 
-.motion-icon--live,
+.motion-icon--stop,
 .motion-label--loading,
-.motion-label--playing,
-.motion-label--hover {
+.motion-label--stop {
 	display: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-	.motion-label--tap {
-		display: none;
-	}
-	.motion-label--hover {
-		display: inline;
-	}
-}
-
-.drawing-card[data-loading='true'] .motion-label--hover,
-.drawing-card[data-loading='true'] .motion-label--tap,
-.drawing-card[data-loading='true'] .motion-label--playing {
+.drawing-card[data-loading='true'] .motion-label--play,
+.drawing-card[data-loading='true'] .motion-label--stop {
 	display: none;
 }
 .drawing-card[data-loading='true'] .motion-label--loading {
@@ -264,13 +253,12 @@ body {
 }
 
 .drawing-card[data-playing='true'] .motion-icon--play,
-.drawing-card[data-playing='true'] .motion-label--hover,
-.drawing-card[data-playing='true'] .motion-label--tap,
+.drawing-card[data-playing='true'] .motion-label--play,
 .drawing-card[data-playing='true'] .motion-label--loading {
 	display: none;
 }
-.drawing-card[data-playing='true'] .motion-icon--live,
-.drawing-card[data-playing='true'] .motion-label--playing {
+.drawing-card[data-playing='true'] .motion-icon--stop,
+.drawing-card[data-playing='true'] .motion-label--stop {
 	display: inline;
 }
 

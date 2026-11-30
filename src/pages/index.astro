@@ -92,6 +92,7 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 		if (!toggle || !gifImg) continue;
 
 		let pinned = false;
+		let hoverPaused = false;
 
 		const startPlaying = () => {
 			const gifSrc = gifImg.dataset.gifSrc;
@@ -134,32 +135,39 @@ const REPO_URL = 'https://github.com/maks-povalaky/drawings';
 		};
 
 		toggle.addEventListener('mouseenter', () => {
-			if (!hoverCapable.matches) return;
+			if (!hoverCapable.matches || hoverPaused) return;
 			startPlaying();
 		});
 
 		toggle.addEventListener('mouseleave', () => {
+			hoverPaused = false;
 			if (!hoverCapable.matches || pinned) return;
 			stopPlaying();
 		});
 
 		toggle.addEventListener('focus', () => {
-			if (!hoverCapable.matches) return;
+			if (!hoverCapable.matches || hoverPaused) return;
 			startPlaying();
 		});
 
 		toggle.addEventListener('blur', () => {
+			hoverPaused = false;
 			if (!hoverCapable.matches || pinned) return;
 			stopPlaying();
 		});
 
 		toggle.addEventListener('click', () => {
-			pinned = !pinned;
-			toggle.setAttribute('aria-pressed', String(pinned));
-			if (pinned) {
-				startPlaying();
-			} else {
+			const isActive = card.dataset.playing === 'true' || card.dataset.wantPlay === 'true';
+			if (isActive) {
+				pinned = false;
+				hoverPaused = true;
+				toggle.setAttribute('aria-pressed', 'false');
 				stopPlaying();
+			} else {
+				pinned = true;
+				hoverPaused = false;
+				toggle.setAttribute('aria-pressed', 'true');
+				startPlaying();
 			}
 		});
 	}
