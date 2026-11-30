@@ -131,6 +131,60 @@ body {
 	max-width: 52ch;
 }
 
+.hero-actions {
+	margin-top: 0.35rem;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+.submit-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.6rem 1.15rem;
+	border: 2px solid var(--ink);
+	border-radius: var(--radius-pill);
+	background: var(--pastel-mint);
+	box-shadow: var(--shadow-sm);
+	color: var(--ink);
+	text-decoration: none;
+	font-family: var(--font-rounded);
+	font-size: 0.92rem;
+	font-weight: 800;
+	line-height: 1;
+	transition:
+		transform 140ms ease,
+		box-shadow 140ms ease,
+		background-color 140ms ease;
+}
+
+.submit-btn:hover {
+	background: var(--pastel-butter);
+	transform: translate(-1px, -1px);
+	box-shadow: 4px 4px 0 var(--ink);
+}
+
+.submit-btn:active {
+	transform: translate(1px, 1px);
+	box-shadow: 1px 1px 0 var(--ink);
+}
+
+.submit-btn:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 2px;
+}
+
+.external-icon {
+	opacity: 0.72;
+}
+
+.submit-note {
+	font-size: 0.78rem;
+	color: var(--ink-muted);
+}
+
 .gallery-count-text {
 	font-family: var(--font-rounded);
 	font-size: 0.9rem;
