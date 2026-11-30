@@ -156,11 +156,11 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 								))}
 							</div>
 						)}
-
-						<span class="gallery-count-text" data-gallery-count data-total={drawingCount}>
-							{drawingCount} {drawingCount === 1 ? 'drawing' : 'drawings'}
-						</span>
 					</div>
+
+					<p class="gallery-count-text" data-gallery-count data-total={drawingCount}>
+						{drawingCount} {drawingCount === 1 ? 'drawing' : 'drawings'}
+					</p>
 
 					<div class="gallery-grid" data-gallery-grid>
 						{drawings.map(({ data }) => (
