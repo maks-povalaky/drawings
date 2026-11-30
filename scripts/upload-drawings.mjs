@@ -40,13 +40,25 @@ function toDisplayTitle(raw) {
 
 function parseFilename(filename) {
 	const stem = filename.replace(/\.gif$/i, '').trim();
+
+	// Support "Title by FirstName.gif" (spaces, hyphens, or underscores)
+	const byMatch = stem.match(/^(.+?)[\s_-]+by[\s_-]+([a-zA-Z\u00C0-\u024F']+)$/i);
+	if (byMatch) {
+		return {
+			suggestedAuthor: toDisplayTitle(byMatch[2]),
+			suggestedTitle: toDisplayTitle(byMatch[1]),
+		};
+	}
+
+	// Support "FirstName - Title.gif" or "FirstName__Title.gif"
 	const separatorMatch = stem.match(/^(.+?)(?:\s+-\s+|__)(.+)$/);
 	if (separatorMatch) {
 		return {
-			suggestedAuthor: separatorMatch[1].trim(),
+			suggestedAuthor: toDisplayTitle(separatorMatch[1]),
 			suggestedTitle: toDisplayTitle(separatorMatch[2]),
 		};
 	}
+
 	return {
 		suggestedAuthor: '',
 		suggestedTitle: toDisplayTitle(stem),
