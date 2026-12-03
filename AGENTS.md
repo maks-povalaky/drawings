@@ -8,14 +8,14 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
-## Uploading Drawings
+## Drawings Catalog & Uploads
 
-New GIFs are dropped into `assets/images/` (git-ignored except `.gitkeep`). When asked to upload drawings from `assets/images/`:
+Drawings are stored in **Cloudflare D1** (`drawings-pravylo`, migrations in `migrations/`) and **Cloudflare R2** (`drawings-pravylo`).
 
-1. List the `.gif` files in `assets/images/`.
-2. For any file that does not already follow `FirstName - Title.gif`, ask the user for each child's **first name only** (never surnames) and optional title/alt text before uploading.
-3. Rename or run `pnpm upload --yes` (with `--author` if needed) to scrub metadata, upload to R2 (`drawings-pravylo`), update `src/data/drawings.json`, and delete the processed source GIFs from `assets/images/`.
-4. Offer to commit and push `src/data/drawings.json` to trigger Cloudflare auto-deploy.
+- Editors upload, edit, and delete drawings directly in the browser at `/upload` (protected by Cloudflare Zero Trust Access + JWT verification in `src/lib/access.ts`).
+- Always enforce **first names only** (never surnames) and strip all GIF metadata via `src/lib/gif-scrub.ts` before storing in R2.
+- After changing `wrangler.jsonc`, run `pnpm cf-typegen` (`wrangler types`).
+- Before pushing to `main`, verify `pnpm install --frozen-lockfile` and `pnpm build`.
 
 ## Documentation
 
@@ -26,6 +26,5 @@ Consult these guides before working on related tasks:
 - [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
 - [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
 - [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
 - [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
 - [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)

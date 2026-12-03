@@ -1,0 +1,1363 @@
+---
+import { env } from 'cloudflare:workers';
+import Layout from '../layouts/Layout.astro';
+import { verifyAccessRequest } from '../lib/access';
+import { listDrawings } from '../lib/drawings';
+
+export const prerender = false;
+
+const user = await verifyAccessRequest(Astro.request);
+if (!user) {
+	return new Response('Access restricted to gallery editors.', {
+		status: 403,
+		headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+	});
+}
+
+const drawings = await listDrawings(env.DRAWINGS_DB);
+const knownAuthors = Array.from(new Set(drawings.map((d) => d.author))).sort((a, b) =>
+	a.localeCompare(b),
+);
+---
+
+<Layout title="Upload Drawings · Little Artists Gallery" description="Private gallery editor">
+	<div class="upload-shell">
+		<header class="upload-header">
+			<a class="back-link" href="/">
+				<svg
+					viewBox="0 0 24 24"
+					width="17"
+					height="17"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2.6"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"
+				>
+					<path d="M19 12H5" />
+					<path d="m12 19-7-7 7-7" />
+				</svg>
+				<span>Back to gallery</span>
+			</a>
+
+			<span class="editor-badge" title="Signed in via Cloudflare Access">
+				<span class="editor-dot" aria-hidden="true"></span>
+				{user.email}
+			</span>
+		</header>
+
+		<section class="upload-hero">
+			<h1>Upload &amp; Manage Drawings</h1>
+			<p class="upload-subtitle">
+				Drop animated GIFs below—they’re scrubbed of hidden metadata and published to the live
+				gallery right away. Use <strong>first names only</strong>.
+			</p>
+		</section>
+
+		<section class="drop-section" aria-label="Upload new GIFs">
+			<label class="dropzone" data-dropzone>
+				<input
+					type="file"
+					class="dropzone-input"
+					data-file-input
+					accept=".gif,image/gif"
+					multiple
+				/>
+				<span class="dropzone-icon" aria-hidden="true">🎨</span>
+				<span class="dropzone-title">Drop animated GIFs here or tap to pick files</span>
+				<span class="dropzone-hint">
+					Tip: files named <code>Emma - Flying Cat.gif</code> or <code>Flying Cat by Emma.gif</code>{' '}
+					auto-fill the name &amp; title. Max 25 MB each.
+				</span>
+			</label>
+
+			<datalist id="known-authors" data-known-authors>
+				{knownAuthors.map((author) => <option value={author} />)}
+			</datalist>
+
+			<div class="queue-panel" data-queue-panel hidden>
+				<div class="queue-toolbar">
+					<h2 class="queue-heading" data-queue-heading>Ready to upload</h2>
+					<div class="queue-toolbar-actions">
+						<button type="button" class="btn btn--ghost" data-clear-queue>Clear</button>
+						<button type="button" class="btn btn--primary" data-upload-all>Upload all</button>
+					</div>
+				</div>
+				<div class="queue-list" data-queue-list></div>
+			</div>
+		</section>
+
+		<section class="manager-section" aria-label="Live gallery drawings">
+			<div class="manager-header">
+				<div class="manager-title-row">
+					<h2>Live gallery</h2>
+					<span class="count-pill" data-live-count>{drawings.length}</span>
+				</div>
+				<input
+					type="search"
+					class="field-input manager-search"
+					data-manager-search
+					placeholder="Filter by name or title…"
+					aria-label="Filter live drawings"
+					autocomplete="off"
+				/>
+			</div>
+
+			<div class="manager-list" data-manager-list>
+				{drawings.map((drawing) => (
+					<article
+						class="manager-row"
+						data-drawing-row
+						data-id={drawing.id}
+						data-author={drawing.author}
+						data-title={drawing.title ?? ''}
+						data-alt={drawing.alt ?? ''}
+						data-file={drawing.file}
+					>
+						<img
+							class="row-thumb"
+							src={`/media/${encodeURIComponent(drawing.file)}?poster=1`}
+							alt={drawing.alt ?? (drawing.title ? `${drawing.title} by ${drawing.author}` : `Drawing by ${drawing.author}`)}
+							loading="lazy"
+							decoding="async"
+						/>
+
+						<div class="row-view" data-row-view>
+							<p class="row-title">
+								<span data-display-title>{drawing.title || 'Untitled drawing'}</span>{' '}
+								<span class="row-author" data-display-author>by {drawing.author}</span>
+							</p>
+							{drawing.alt && <p class="row-alt" data-display-alt>{drawing.alt}</p>}
+							{!drawing.alt && <p class="row-alt" data-display-alt hidden></p>}
+						</div>
+
+						<form class="row-edit" data-row-edit hidden>
+							<div class="edit-fields">
+								<label class="field-label">
+									<span>First name *</span>
+									<input
+										type="text"
+										name="author"
+										class="field-input"
+										value={drawing.author}
+										list="known-authors"
+										maxlength="40"
+										required
+									/>
+								</label>
+								<label class="field-label">
+									<span>Title</span>
+									<input
+										type="text"
+										name="title"
+										class="field-input"
+										value={drawing.title ?? ''}
+										maxlength="80"
+										placeholder="e.g. Rainbow Dragon"
+									/>
+								</label>
+								<label class="field-label field-label--wide">
+									<span>Alt text (optional)</span>
+									<input
+										type="text"
+										name="alt"
+										class="field-input"
+										value={drawing.alt ?? ''}
+										maxlength="200"
+										placeholder="Short description for screen readers"
+									/>
+								</label>
+							</div>
+							<div class="edit-actions">
+								<button type="submit" class="btn btn--primary btn--sm" data-save-btn>Save</button>
+								<button type="button" class="btn btn--ghost btn--sm" data-cancel-edit>Cancel</button>
+								<span class="row-status" data-edit-status></span>
+							</div>
+						</form>
+
+						<div class="row-actions" data-row-actions>
+							<button type="button" class="btn btn--soft btn--sm" data-edit-btn>Edit</button>
+							<button type="button" class="btn btn--danger btn--sm" data-delete-btn>Delete</button>
+						</div>
+					</article>
+				))}
+			</div>
+		</section>
+	</div>
+
+	<script>
+		interface DrawingRecord {
+			id: string;
+			author: string;
+			file: string;
+			title: string | null;
+			alt: string | null;
+			created_at: number;
+		}
+
+		interface QueueItem {
+			uid: string;
+			file: File;
+			previewUrl: string;
+			author: string;
+			title: string;
+			alt: string;
+			status: 'ready' | 'uploading' | 'done' | 'error';
+			message: string;
+		}
+
+		const dropzone = document.querySelector<HTMLElement>('[data-dropzone]');
+		const fileInput = document.querySelector<HTMLInputElement>('[data-file-input]');
+		const queuePanel = document.querySelector<HTMLElement>('[data-queue-panel]');
+		const queueHeading = document.querySelector<HTMLElement>('[data-queue-heading]');
+		const queueList = document.querySelector<HTMLElement>('[data-queue-list]');
+		const uploadAllBtn = document.querySelector<HTMLButtonElement>('[data-upload-all]');
+		const clearQueueBtn = document.querySelector<HTMLButtonElement>('[data-clear-queue]');
+		const knownAuthorsList = document.querySelector<HTMLDataListElement>('[data-known-authors]');
+		const managerList = document.querySelector<HTMLElement>('[data-manager-list]');
+		const managerSearch = document.querySelector<HTMLInputElement>('[data-manager-search]');
+		const liveCount = document.querySelector<HTMLElement>('[data-live-count]');
+
+		const queue: QueueItem[] = [];
+		let lastUsedAuthor = '';
+		let isBatchUploading = false;
+
+		function toDisplayTitle(raw: string): string {
+			const cleaned = raw
+				.replace(/\.gif$/i, '')
+				.replace(/[_-]+/g, ' ')
+				.replace(/\s+/g, ' ')
+				.trim();
+			if (!cleaned) return '';
+			return cleaned.replace(/\b([a-z])/g, (c) => c.toUpperCase());
+		}
+
+		function parseFilename(filename: string): { author: string; title: string } {
+			const stem = filename.replace(/\.gif$/i, '').trim();
+
+			// "Emma - Flying Cat"
+			const dashMatch = stem.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]{0,24}?)\s+[-–—]\s+(.+)$/);
+			if (dashMatch) {
+				return {
+					author: toDisplayTitle(dashMatch[1]),
+					title: toDisplayTitle(dashMatch[2]),
+				};
+			}
+
+			// "Flying Cat by Emma"
+			const byMatch = stem.match(/^(.+?)\s+by\s+([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'-]{0,24})$/i);
+			if (byMatch) {
+				return {
+					author: toDisplayTitle(byMatch[2]),
+					title: toDisplayTitle(byMatch[1]),
+				};
+			}
+
+			return {
+				author: lastUsedAuthor,
+				title: toDisplayTitle(stem),
+			};
+		}
+
+		function formatBytes(bytes: number): string {
+			if (bytes < 1024 * 1024) {
+				return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+			}
+			return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+		}
+
+		function rememberAuthor(author: string) {
+			const trimmed = author.trim();
+			if (!trimmed) return;
+			lastUsedAuthor = trimmed;
+			if (!knownAuthorsList) return;
+			const existing = Array.from(knownAuthorsList.options).some(
+				(opt) => opt.value.toLowerCase() === trimmed.toLowerCase(),
+			);
+			if (!existing) {
+				const option = document.createElement('option');
+				option.value = trimmed;
+				knownAuthorsList.append(option);
+			}
+		}
+
+		function updateLiveCount() {
+			if (!liveCount || !managerList) return;
+			const total = managerList.querySelectorAll('[data-drawing-row]').length;
+			liveCount.textContent = String(total);
+		}
+
+		function updateQueueSummary() {
+			if (!queuePanel || !queueHeading || !uploadAllBtn) return;
+			queuePanel.hidden = queue.length === 0;
+			const pendingCount = queue.filter((item) => item.status === 'ready' || item.status === 'error').length;
+			queueHeading.textContent =
+				queue.length === 1 ? '1 GIF in queue' : `${queue.length} GIFs in queue`;
+			uploadAllBtn.disabled = isBatchUploading || pendingCount === 0;
+			uploadAllBtn.textContent = isBatchUploading
+				? 'Uploading…'
+				: pendingCount === 1
+					? 'Upload 1 GIF'
+					: `Upload all (${pendingCount})`;
+		}
+
+		function createManagerRow(drawing: DrawingRecord): HTMLElement {
+			const row = document.createElement('article');
+			row.className = 'manager-row';
+			row.dataset.drawingRow = '';
+			row.dataset.id = drawing.id;
+			row.dataset.author = drawing.author;
+			row.dataset.title = drawing.title ?? '';
+			row.dataset.alt = drawing.alt ?? '';
+			row.dataset.file = drawing.file;
+
+			const thumb = document.createElement('img');
+			thumb.className = 'row-thumb';
+			thumb.src = `/media/${encodeURIComponent(drawing.file)}?poster=1`;
+			thumb.alt =
+				drawing.alt ??
+				(drawing.title ? `${drawing.title} by ${drawing.author}` : `Drawing by ${drawing.author}`);
+			thumb.loading = 'lazy';
+			thumb.decoding = 'async';
+
+			const view = document.createElement('div');
+			view.className = 'row-view';
+			view.dataset.rowView = '';
+
+			const titleP = document.createElement('p');
+			titleP.className = 'row-title';
+			const titleSpan = document.createElement('span');
+			titleSpan.dataset.displayTitle = '';
+			titleSpan.textContent = drawing.title || 'Untitled drawing';
+			const authorSpan = document.createElement('span');
+			authorSpan.className = 'row-author';
+			authorSpan.dataset.displayAuthor = '';
+			authorSpan.textContent = `by ${drawing.author}`;
+			titleP.append(titleSpan, document.createTextNode(' '), authorSpan);
+
+			const altP = document.createElement('p');
+			altP.className = 'row-alt';
+			altP.dataset.displayAlt = '';
+			altP.textContent = drawing.alt ?? '';
+			altP.hidden = !drawing.alt;
+
+			view.append(titleP, altP);
+
+			const form = document.createElement('form');
+			form.className = 'row-edit';
+			form.dataset.rowEdit = '';
+			form.hidden = true;
+
+			const fields = document.createElement('div');
+			fields.className = 'edit-fields';
+
+			const makeField = (
+				labelText: string,
+				name: string,
+				value: string,
+				maxLength: number,
+				opts?: { required?: boolean; placeholder?: string; list?: string; wide?: boolean },
+			) => {
+				const label = document.createElement('label');
+				label.className = opts?.wide ? 'field-label field-label--wide' : 'field-label';
+				const span = document.createElement('span');
+				span.textContent = labelText;
+				const input = document.createElement('input');
+				input.type = 'text';
+				input.name = name;
+				input.className = 'field-input';
+				input.value = value;
+				input.maxLength = maxLength;
+				if (opts?.required) input.required = true;
+				if (opts?.placeholder) input.placeholder = opts.placeholder;
+				if (opts?.list) input.setAttribute('list', opts.list);
+				label.append(span, input);
+				return label;
+			};
+
+			fields.append(
+				makeField('First name *', 'author', drawing.author, 40, {
+					required: true,
+					list: 'known-authors',
+				}),
+				makeField('Title', 'title', drawing.title ?? '', 80, {
+					placeholder: 'e.g. Rainbow Dragon',
+				}),
+				makeField('Alt text (optional)', 'alt', drawing.alt ?? '', 200, {
+					placeholder: 'Short description for screen readers',
+					wide: true,
+				}),
+			);
+
+			const editActions = document.createElement('div');
+			editActions.className = 'edit-actions';
+			const saveBtn = document.createElement('button');
+			saveBtn.type = 'submit';
+			saveBtn.className = 'btn btn--primary btn--sm';
+			saveBtn.dataset.saveBtn = '';
+			saveBtn.textContent = 'Save';
+			const cancelBtn = document.createElement('button');
+			cancelBtn.type = 'button';
+			cancelBtn.className = 'btn btn--ghost btn--sm';
+			cancelBtn.dataset.cancelEdit = '';
+			cancelBtn.textContent = 'Cancel';
+			const statusSpan = document.createElement('span');
+			statusSpan.className = 'row-status';
+			statusSpan.dataset.editStatus = '';
+			editActions.append(saveBtn, cancelBtn, statusSpan);
+
+			form.append(fields, editActions);
+
+			const actions = document.createElement('div');
+			actions.className = 'row-actions';
+			actions.dataset.rowActions = '';
+			const editBtn = document.createElement('button');
+			editBtn.type = 'button';
+			editBtn.className = 'btn btn--soft btn--sm';
+			editBtn.dataset.editBtn = '';
+			editBtn.textContent = 'Edit';
+			const deleteBtn = document.createElement('button');
+			deleteBtn.type = 'button';
+			deleteBtn.className = 'btn btn--danger btn--sm';
+			deleteBtn.dataset.deleteBtn = '';
+			deleteBtn.textContent = 'Delete';
+			actions.append(editBtn, deleteBtn);
+
+			row.append(thumb, view, form, actions);
+			wireManagerRow(row);
+			return row;
+		}
+
+		function renderQueueItem(item: QueueItem): HTMLElement {
+			const card = document.createElement('article');
+			card.className = 'queue-card';
+			card.dataset.queueUid = item.uid;
+			card.dataset.status = item.status;
+
+			const previewWrap = document.createElement('div');
+			previewWrap.className = 'queue-preview-wrap';
+			const img = document.createElement('img');
+			img.className = 'queue-preview';
+			img.src = item.previewUrl;
+			img.alt = item.file.name;
+			const sizeBadge = document.createElement('span');
+			sizeBadge.className = 'size-badge';
+			sizeBadge.textContent = formatBytes(item.file.size);
+			previewWrap.append(img, sizeBadge);
+
+			const body = document.createElement('div');
+			body.className = 'queue-body';
+
+			const topRow = document.createElement('div');
+			topRow.className = 'queue-file-row';
+			const fileLabel = document.createElement('span');
+			fileLabel.className = 'queue-filename';
+			fileLabel.textContent = item.file.name;
+			const removeBtn = document.createElement('button');
+			removeBtn.type = 'button';
+			removeBtn.className = 'queue-remove';
+			removeBtn.setAttribute('aria-label', `Remove ${item.file.name}`);
+			removeBtn.textContent = '×';
+			removeBtn.addEventListener('click', () => {
+				if (item.status === 'uploading') return;
+				URL.revokeObjectURL(item.previewUrl);
+				const idx = queue.findIndex((entry) => entry.uid === item.uid);
+				if (idx >= 0) queue.splice(idx, 1);
+				card.remove();
+				updateQueueSummary();
+			});
+			topRow.append(fileLabel, removeBtn);
+
+			const inputs = document.createElement('div');
+			inputs.className = 'queue-fields';
+
+			const authorLabel = document.createElement('label');
+			authorLabel.className = 'field-label';
+			const authorSpan = document.createElement('span');
+			authorSpan.textContent = 'First name *';
+			const authorInput = document.createElement('input');
+			authorInput.type = 'text';
+			authorInput.className = 'field-input';
+			authorInput.value = item.author;
+			authorInput.maxLength = 40;
+			authorInput.required = true;
+			authorInput.placeholder = 'e.g. Emma';
+			authorInput.setAttribute('list', 'known-authors');
+			authorInput.addEventListener('input', () => {
+				item.author = authorInput.value;
+				if (authorInput.value.trim()) {
+					lastUsedAuthor = authorInput.value.trim();
+				}
+			});
+			authorLabel.append(authorSpan, authorInput);
+
+			const titleLabel = document.createElement('label');
+			titleLabel.className = 'field-label';
+			const titleSpan = document.createElement('span');
+			titleSpan.textContent = 'Title';
+			const titleInput = document.createElement('input');
+			titleInput.type = 'text';
+			titleInput.className = 'field-input';
+			titleInput.value = item.title;
+			titleInput.maxLength = 80;
+			titleInput.placeholder = 'e.g. Rainbow Dragon';
+			titleInput.addEventListener('input', () => {
+				item.title = titleInput.value;
+			});
+			titleLabel.append(titleSpan, titleInput);
+
+			const altLabel = document.createElement('label');
+			altLabel.className = 'field-label field-label--wide';
+			const altSpan = document.createElement('span');
+			altSpan.textContent = 'Alt text (optional)';
+			const altInput = document.createElement('input');
+			altInput.type = 'text';
+			altInput.className = 'field-input';
+			altInput.value = item.alt;
+			altInput.maxLength = 200;
+			altInput.placeholder = 'Optional short description';
+			altInput.addEventListener('input', () => {
+				item.alt = altInput.value;
+			});
+			altLabel.append(altSpan, altInput);
+
+			inputs.append(authorLabel, titleLabel, altLabel);
+
+			const footer = document.createElement('div');
+			footer.className = 'queue-card-footer';
+			const statusEl = document.createElement('span');
+			statusEl.className = 'queue-status';
+			statusEl.dataset.queueStatus = '';
+			statusEl.textContent = item.message || 'Ready';
+
+			const singleBtn = document.createElement('button');
+			singleBtn.type = 'button';
+			singleBtn.className = 'btn btn--soft btn--sm';
+			singleBtn.dataset.uploadSingle = '';
+			singleBtn.textContent = 'Upload';
+			singleBtn.addEventListener('click', () => {
+				void uploadQueueItem(item, card);
+			});
+
+			footer.append(statusEl, singleBtn);
+			body.append(topRow, inputs, footer);
+			card.append(previewWrap, body);
+			return card;
+		}
+
+		function setQueueCardState(card: HTMLElement, item: QueueItem) {
+			card.dataset.status = item.status;
+			const statusEl = card.querySelector<HTMLElement>('[data-queue-status]');
+			const singleBtn = card.querySelector<HTMLButtonElement>('[data-upload-single]');
+			const inputs = card.querySelectorAll<HTMLInputElement>('input');
+			if (statusEl) {
+				statusEl.textContent = item.message;
+			}
+			const locked = item.status === 'uploading' || item.status === 'done';
+			for (const input of inputs) {
+				input.disabled = locked;
+			}
+			if (singleBtn) {
+				singleBtn.disabled = locked;
+				singleBtn.textContent =
+					item.status === 'uploading'
+						? 'Uploading…'
+						: item.status === 'done'
+							? 'Uploaded ✓'
+							: item.status === 'error'
+								? 'Retry'
+								: 'Upload';
+			}
+			updateQueueSummary();
+		}
+
+		async function uploadQueueItem(item: QueueItem, card: HTMLElement): Promise<boolean> {
+			if (item.status === 'uploading' || item.status === 'done') return true;
+			const author = item.author.trim();
+			if (!author) {
+				item.status = 'error';
+				item.message = 'Enter the child’s first name first.';
+				setQueueCardState(card, item);
+				card.querySelector<HTMLInputElement>('input')?.focus();
+				return false;
+			}
+
+			item.status = 'uploading';
+			item.message = 'Scrubbing metadata & uploading…';
+			setQueueCardState(card, item);
+
+			const formData = new FormData();
+			formData.set('file', item.file);
+			formData.set('author', author);
+			if (item.title.trim()) formData.set('title', item.title.trim());
+			if (item.alt.trim()) formData.set('alt', item.alt.trim());
+
+			try {
+				const res = await fetch('/api/drawings', {
+					method: 'POST',
+					body: formData,
+				});
+				const data = (await res.json().catch(() => ({}))) as {
+					drawing?: DrawingRecord;
+					scrubbedBytes?: number;
+					error?: string;
+				};
+
+				if (!res.ok || !data.drawing) {
+					item.status = 'error';
+					item.message = data.error || `Upload failed (${res.status}).`;
+					setQueueCardState(card, item);
+					return false;
+				}
+
+				rememberAuthor(data.drawing.author);
+				item.status = 'done';
+				const scrubbedNote =
+					data.scrubbedBytes && data.scrubbedBytes > 0
+						? ` · stripped ${data.scrubbedBytes} B metadata`
+						: '';
+				item.message = `Live in gallery!${scrubbedNote}`;
+				setQueueCardState(card, item);
+
+				if (managerList) {
+					const newRow = createManagerRow(data.drawing);
+					managerList.prepend(newRow);
+					updateLiveCount();
+					applyManagerFilter();
+				}
+				return true;
+			} catch {
+				item.status = 'error';
+				item.message = 'Network error—please try again.';
+				setQueueCardState(card, item);
+				return false;
+			}
+		}
+
+		function addFiles(files: FileList | File[]) {
+			if (!queueList) return;
+			for (const file of Array.from(files)) {
+				const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name);
+				if (!isGif) continue;
+				const parsed = parseFilename(file.name);
+				const item: QueueItem = {
+					uid: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+					file,
+					previewUrl: URL.createObjectURL(file),
+					author: parsed.author,
+					title: parsed.title,
+					alt: '',
+					status: 'ready',
+					message: 'Ready',
+				};
+				queue.push(item);
+				queueList.append(renderQueueItem(item));
+			}
+			updateQueueSummary();
+		}
+
+		fileInput?.addEventListener('change', () => {
+			if (fileInput.files && fileInput.files.length > 0) {
+				addFiles(fileInput.files);
+				fileInput.value = '';
+			}
+		});
+
+		if (dropzone) {
+			dropzone.addEventListener('dragover', (event) => {
+				event.preventDefault();
+				dropzone.classList.add('is-dragover');
+			});
+			dropzone.addEventListener('dragleave', () => {
+				dropzone.classList.remove('is-dragover');
+			});
+			dropzone.addEventListener('drop', (event) => {
+				event.preventDefault();
+				dropzone.classList.remove('is-dragover');
+				if (event.dataTransfer?.files?.length) {
+					addFiles(event.dataTransfer.files);
+				}
+			});
+		}
+
+		uploadAllBtn?.addEventListener('click', async () => {
+			if (isBatchUploading || !queueList) return;
+			isBatchUploading = true;
+			updateQueueSummary();
+
+			for (const item of [...queue]) {
+				if (item.status !== 'ready' && item.status !== 'error') continue;
+				const card = queueList.querySelector<HTMLElement>(`[data-queue-uid="${item.uid}"]`);
+				if (!card) continue;
+				await uploadQueueItem(item, card);
+			}
+
+			isBatchUploading = false;
+			updateQueueSummary();
+		});
+
+		clearQueueBtn?.addEventListener('click', () => {
+			if (isBatchUploading || !queueList) return;
+			for (const item of queue) {
+				URL.revokeObjectURL(item.previewUrl);
+			}
+			queue.length = 0;
+			queueList.replaceChildren();
+			updateQueueSummary();
+		});
+
+		function wireManagerRow(row: HTMLElement) {
+			const view = row.querySelector<HTMLElement>('[data-row-view]');
+			const editForm = row.querySelector<HTMLFormElement>('[data-row-edit]');
+			const actions = row.querySelector<HTMLElement>('[data-row-actions]');
+			const editBtn = row.querySelector<HTMLButtonElement>('[data-edit-btn]');
+			const cancelBtn = row.querySelector<HTMLButtonElement>('[data-cancel-edit]');
+			const deleteBtn = row.querySelector<HTMLButtonElement>('[data-delete-btn]');
+			const saveBtn = row.querySelector<HTMLButtonElement>('[data-save-btn]');
+			const statusEl = row.querySelector<HTMLElement>('[data-edit-status]');
+
+			const setEditing = (editing: boolean) => {
+				if (view) view.hidden = editing;
+				if (actions) actions.hidden = editing;
+				if (editForm) editForm.hidden = !editing;
+				if (statusEl) statusEl.textContent = '';
+			};
+
+			editBtn?.addEventListener('click', () => {
+				if (editForm) {
+					const authorInput = editForm.elements.namedItem('author') as HTMLInputElement | null;
+					const titleInput = editForm.elements.namedItem('title') as HTMLInputElement | null;
+					const altInput = editForm.elements.namedItem('alt') as HTMLInputElement | null;
+					if (authorInput) authorInput.value = row.dataset.author ?? '';
+					if (titleInput) titleInput.value = row.dataset.title ?? '';
+					if (altInput) altInput.value = row.dataset.alt ?? '';
+				}
+				setEditing(true);
+			});
+
+			cancelBtn?.addEventListener('click', () => setEditing(false));
+
+			editForm?.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				const id = row.dataset.id;
+				if (!id) return;
+
+				const formData = new FormData(editForm);
+				const author = String(formData.get('author') ?? '').trim();
+				const title = String(formData.get('title') ?? '').trim();
+				const alt = String(formData.get('alt') ?? '').trim();
+
+				if (!author) {
+					if (statusEl) statusEl.textContent = 'First name is required.';
+					return;
+				}
+
+				if (saveBtn) saveBtn.disabled = true;
+				if (statusEl) statusEl.textContent = 'Saving…';
+
+				try {
+					const res = await fetch(`/api/drawings/${encodeURIComponent(id)}`, {
+						method: 'PATCH',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({ author, title, alt }),
+					});
+					const data = (await res.json().catch(() => ({}))) as {
+						drawing?: DrawingRecord;
+						error?: string;
+					};
+					if (!res.ok || !data.drawing) {
+						if (statusEl) statusEl.textContent = data.error || 'Could not save.';
+						return;
+					}
+
+					rememberAuthor(data.drawing.author);
+					row.dataset.author = data.drawing.author;
+					row.dataset.title = data.drawing.title ?? '';
+					row.dataset.alt = data.drawing.alt ?? '';
+
+					const displayTitle = row.querySelector<HTMLElement>('[data-display-title]');
+					const displayAuthor = row.querySelector<HTMLElement>('[data-display-author]');
+					const displayAlt = row.querySelector<HTMLElement>('[data-display-alt]');
+					if (displayTitle) displayTitle.textContent = data.drawing.title || 'Untitled drawing';
+					if (displayAuthor) displayAuthor.textContent = `by ${data.drawing.author}`;
+					if (displayAlt) {
+						displayAlt.textContent = data.drawing.alt ?? '';
+						displayAlt.hidden = !data.drawing.alt;
+					}
+					setEditing(false);
+				} catch {
+					if (statusEl) statusEl.textContent = 'Network error.';
+				} finally {
+					if (saveBtn) saveBtn.disabled = false;
+				}
+			});
+
+			deleteBtn?.addEventListener('click', async () => {
+				const id = row.dataset.id;
+				const label = row.dataset.title
+					? `"${row.dataset.title}" by ${row.dataset.author}`
+					: `${row.dataset.author}’s drawing`;
+				if (!id || !window.confirm(`Delete ${label} from the gallery and storage?`)) {
+					return;
+				}
+
+				deleteBtn.disabled = true;
+				deleteBtn.textContent = 'Deleting…';
+
+				try {
+					const res = await fetch(`/api/drawings/${encodeURIComponent(id)}`, {
+						method: 'DELETE',
+					});
+					if (!res.ok) {
+						deleteBtn.disabled = false;
+						deleteBtn.textContent = 'Delete';
+						window.alert('Could not delete this drawing. Please try again.');
+						return;
+					}
+					row.remove();
+					updateLiveCount();
+				} catch {
+					deleteBtn.disabled = false;
+					deleteBtn.textContent = 'Delete';
+					window.alert('Network error while deleting.');
+				}
+			});
+		}
+
+		function applyManagerFilter() {
+			if (!managerList) return;
+			const q = (managerSearch?.value ?? '').trim().toLowerCase();
+			for (const row of managerList.querySelectorAll<HTMLElement>('[data-drawing-row]')) {
+				const author = (row.dataset.author ?? '').toLowerCase();
+				const title = (row.dataset.title ?? '').toLowerCase();
+				row.hidden = Boolean(q && !author.includes(q) && !title.includes(q));
+			}
+		}
+
+		for (const row of document.querySelectorAll<HTMLElement>('[data-drawing-row]')) {
+			wireManagerRow(row);
+		}
+
+		managerSearch?.addEventListener('input', applyManagerFilter);
+	</script>
+
+	<style is:global>
+		.upload-shell {
+			width: 100%;
+			max-width: 920px;
+			margin: 0 auto;
+			padding: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 3vw, 1.75rem) 4rem;
+			display: flex;
+			flex-direction: column;
+			gap: 1.75rem;
+		}
+
+		.upload-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			flex-wrap: wrap;
+		}
+
+		.back-link {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			padding: 0.48rem 0.95rem;
+			border: var(--border);
+			border-radius: var(--radius-pill);
+			background: var(--surface);
+			color: var(--ink);
+			font-family: var(--font-rounded);
+			font-weight: 700;
+			font-size: 0.95rem;
+			text-decoration: none;
+			box-shadow: var(--shadow-sm);
+			transition: transform 0.14s ease, box-shadow 0.14s ease;
+		}
+
+		.back-link:hover {
+			transform: translate(-1px, -1px);
+			box-shadow: 4px 4px 0 var(--ink);
+		}
+
+		.editor-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.45rem;
+			padding: 0.35rem 0.85rem;
+			border-radius: var(--radius-pill);
+			background: var(--pastel-mint);
+			border: 2px solid var(--ink);
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: var(--ink);
+		}
+
+		.editor-dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: #1f8f5f;
+		}
+
+		.upload-hero {
+			display: flex;
+			flex-direction: column;
+			gap: 0.45rem;
+		}
+
+		.upload-hero h1 {
+			margin: 0;
+			font-family: var(--font-rounded);
+			font-size: clamp(1.75rem, 4vw, 2.4rem);
+			line-height: 1.15;
+		}
+
+		.upload-subtitle {
+			margin: 0;
+			color: var(--ink-muted);
+			font-size: 1rem;
+			max-width: 62ch;
+		}
+
+		.drop-section {
+			display: flex;
+			flex-direction: column;
+			gap: 1.25rem;
+		}
+
+		.dropzone {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			text-align: center;
+			gap: 0.5rem;
+			padding: clamp(1.75rem, 4vw, 2.6rem) 1.25rem;
+			background: var(--surface);
+			border: 3px dashed var(--ink);
+			border-radius: var(--radius-card);
+			box-shadow: var(--shadow-rest);
+			cursor: pointer;
+			transition: background-color 0.15s ease, transform 0.15s ease;
+		}
+
+		.dropzone:hover,
+		.dropzone.is-dragover {
+			background: #fff6d9;
+			transform: translate(-1px, -1px);
+		}
+
+		.dropzone-input {
+			position: absolute;
+			inset: 0;
+			opacity: 0;
+			cursor: pointer;
+		}
+
+		.dropzone-icon {
+			font-size: 2.2rem;
+			line-height: 1;
+		}
+
+		.dropzone-title {
+			font-family: var(--font-rounded);
+			font-size: 1.15rem;
+			font-weight: 800;
+		}
+
+		.dropzone-hint {
+			font-size: 0.88rem;
+			color: var(--ink-muted);
+			max-width: 52ch;
+		}
+
+		.dropzone-hint code {
+			background: var(--bg-paper);
+			padding: 0.1rem 0.35rem;
+			border-radius: 6px;
+			font-size: 0.84em;
+		}
+
+		.queue-panel {
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+		}
+
+		.queue-toolbar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+			flex-wrap: wrap;
+		}
+
+		.queue-heading {
+			margin: 0;
+			font-family: var(--font-rounded);
+			font-size: 1.2rem;
+		}
+
+		.queue-toolbar-actions {
+			display: flex;
+			gap: 0.6rem;
+		}
+
+		.queue-list {
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+		}
+
+		.queue-card {
+			display: grid;
+			grid-template-columns: 140px minmax(0, 1fr);
+			gap: 1rem;
+			padding: 1rem;
+			background: var(--surface);
+			border: var(--border);
+			border-radius: var(--radius-card);
+			box-shadow: var(--shadow-sm);
+		}
+
+		.queue-card[data-status='done'] {
+			background: #f1fbf6;
+		}
+
+		.queue-card[data-status='error'] {
+			background: #fff3f0;
+		}
+
+		.queue-preview-wrap {
+			position: relative;
+			aspect-ratio: 4 / 3;
+			border-radius: var(--radius-inner);
+			overflow: hidden;
+			border: 2px solid var(--ink);
+			background: var(--bg-paper);
+		}
+
+		.queue-preview {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+
+		.size-badge {
+			position: absolute;
+			right: 6px;
+			bottom: 6px;
+			padding: 0.1rem 0.45rem;
+			border-radius: var(--radius-pill);
+			background: rgba(43, 41, 56, 0.82);
+			color: #ffffff;
+			font-size: 0.72rem;
+			font-weight: 600;
+		}
+
+		.queue-body {
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+			min-width: 0;
+		}
+
+		.queue-file-row {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.5rem;
+		}
+
+		.queue-filename {
+			font-size: 0.85rem;
+			color: var(--ink-muted);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.queue-remove {
+			width: 28px;
+			height: 28px;
+			border-radius: 50%;
+			border: 2px solid var(--ink);
+			background: var(--surface);
+			color: var(--ink);
+			font-size: 1.1rem;
+			line-height: 1;
+			cursor: pointer;
+			flex-shrink: 0;
+		}
+
+		.queue-fields,
+		.edit-fields {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.65rem;
+		}
+
+		.field-label {
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+			font-size: 0.8rem;
+			font-weight: 700;
+			color: var(--ink-muted);
+		}
+
+		.field-label--wide {
+			grid-column: 1 / -1;
+		}
+
+		.field-input {
+			width: 100%;
+			padding: 0.5rem 0.75rem;
+			border: 2px solid var(--ink);
+			border-radius: 12px;
+			background: var(--surface);
+			color: var(--ink);
+			font-family: inherit;
+			font-size: 0.95rem;
+		}
+
+		.field-input:focus {
+			outline: 3px solid var(--pastel-sky);
+			outline-offset: 1px;
+		}
+
+		.queue-card-footer {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+			flex-wrap: wrap;
+		}
+
+		.queue-status,
+		.row-status {
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: var(--ink-muted);
+		}
+
+		.queue-card[data-status='done'] .queue-status {
+			color: #166e49;
+		}
+
+		.queue-card[data-status='error'] .queue-status {
+			color: #b42318;
+		}
+
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.4rem;
+			padding: 0.55rem 1.15rem;
+			border: var(--border);
+			border-radius: var(--radius-pill);
+			font-family: var(--font-rounded);
+			font-weight: 800;
+			font-size: 0.94rem;
+			color: var(--ink);
+			background: var(--surface);
+			box-shadow: var(--shadow-sm);
+			cursor: pointer;
+			transition: transform 0.12s ease, box-shadow 0.12s ease;
+		}
+
+		.btn:hover:not(:disabled) {
+			transform: translate(-1px, -1px);
+			box-shadow: 4px 4px 0 var(--ink);
+		}
+
+		.btn:disabled {
+			opacity: 0.55;
+			cursor: not-allowed;
+		}
+
+		.btn--primary {
+			background: var(--pastel-mint);
+		}
+
+		.btn--soft {
+			background: var(--pastel-butter);
+		}
+
+		.btn--ghost {
+			background: var(--surface);
+		}
+
+		.btn--danger {
+			background: var(--pastel-peach);
+		}
+
+		.btn--sm {
+			padding: 0.36rem 0.85rem;
+			font-size: 0.85rem;
+		}
+
+		.manager-section {
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+			padding-top: 0.75rem;
+			border-top: 2px dashed rgba(43, 41, 56, 0.2);
+		}
+
+		.manager-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			flex-wrap: wrap;
+		}
+
+		.manager-title-row {
+			display: flex;
+			align-items: center;
+			gap: 0.6rem;
+		}
+
+		.manager-title-row h2 {
+			margin: 0;
+			font-family: var(--font-rounded);
+			font-size: 1.35rem;
+		}
+
+		.count-pill {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			min-width: 2rem;
+			padding: 0.15rem 0.6rem;
+			border-radius: var(--radius-pill);
+			background: var(--pastel-lavender);
+			border: 2px solid var(--ink);
+			font-family: var(--font-rounded);
+			font-weight: 800;
+			font-size: 0.85rem;
+		}
+
+		.manager-search {
+			max-width: 260px;
+		}
+
+		.manager-list {
+			display: flex;
+			flex-direction: column;
+			gap: 0.75rem;
+		}
+
+		.manager-row {
+			display: grid;
+			grid-template-columns: 88px minmax(0, 1fr) auto;
+			align-items: center;
+			gap: 1rem;
+			padding: 0.75rem 0.9rem;
+			background: var(--surface);
+			border: var(--border);
+			border-radius: 18px;
+			box-shadow: var(--shadow-sm);
+		}
+
+		.manager-row[hidden] {
+			display: none;
+		}
+
+		.row-thumb {
+			width: 88px;
+			aspect-ratio: 4 / 3;
+			object-fit: cover;
+			border-radius: 10px;
+			border: 2px solid var(--ink);
+			background: var(--bg-paper);
+			display: block;
+		}
+
+		.row-view {
+			min-width: 0;
+		}
+
+		.row-title {
+			margin: 0;
+			font-family: var(--font-rounded);
+			font-weight: 800;
+			font-size: 1rem;
+		}
+
+		.row-author {
+			font-weight: 600;
+			color: var(--ink-muted);
+		}
+
+		.row-alt {
+			margin: 0.2rem 0 0;
+			font-size: 0.84rem;
+			color: var(--ink-muted);
+		}
+
+		.row-edit {
+			grid-column: 2 / -1;
+			display: flex;
+			flex-direction: column;
+			gap: 0.65rem;
+		}
+
+		.edit-actions {
+			display: flex;
+			align-items: center;
+			gap: 0.55rem;
+			flex-wrap: wrap;
+		}
+
+		.row-actions {
+			display: flex;
+			gap: 0.5rem;
+			flex-shrink: 0;
+		}
+
+		@media (max-width: 640px) {
+			.queue-card {
+				grid-template-columns: 1fr;
+			}
+
+			.queue-preview-wrap {
+				max-width: 220px;
+			}
+
+			.queue-fields,
+			.edit-fields {
+				grid-template-columns: 1fr;
+			}
+
+			.manager-row {
+				grid-template-columns: 72px minmax(0, 1fr);
+			}
+
+			.row-thumb {
+				width: 72px;
+			}
+
+			.row-actions {
+				grid-column: 1 / -1;
+				justify-content: flex-end;
+			}
+
+			.row-edit {
+				grid-column: 1 / -1;
+			}
+
+			.manager-search {
+				max-width: 100%;
+			}
+		}
+	</style>
+</Layout>

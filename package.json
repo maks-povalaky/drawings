@@ -13,13 +13,13 @@
     "astro": "astro",
     "check": "astro check",
     "cf-typegen": "wrangler types",
-    "deploy": "astro build && wrangler deploy",
-    "upload": "node scripts/upload-drawings.mjs"
+    "deploy": "astro build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",
     "astro": "^7.4.13",
-    "gsap": "^3.15.1"
+    "gsap": "^3.15.1",
+    "jose": "^6.2.19"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",

@@ -1,13 +1,16 @@
 ---
-import { getCollection } from 'astro:content';
+import { env } from 'cloudflare:workers';
+import { listDrawings } from '../lib/drawings';
 import Layout from '../layouts/Layout.astro';
 import BirthdayBanner from '../components/BirthdayBanner.astro';
 import DrawingCard from '../components/DrawingCard.astro';
 import RunningCritters from '../components/RunningCritters.astro';
 
-const drawings = await getCollection('drawings');
+export const prerender = false;
+
+const drawings = await listDrawings(env.DRAWINGS_DB);
 const drawingCount = drawings.length;
-const authors = Array.from(new Set(drawings.map((entry) => entry.data.author))).sort((a, b) =>
+const authors = Array.from(new Set(drawings.map((entry) => entry.author))).sort((a, b) =>
 	a.localeCompare(b),
 );
 
@@ -163,13 +166,13 @@ const SUBMIT_FORM_URL = 'https://forms.gle/aWR29sFRZ8XNL7Po6';
 					</p>
 
 					<div class="gallery-grid" data-gallery-grid>
-						{drawings.map(({ data }) => (
+						{drawings.map((drawing) => (
 							<DrawingCard
-								id={data.id}
-								author={data.author}
-								file={data.file}
-								title={data.title}
-								alt={data.alt}
+								id={drawing.id}
+								author={drawing.author}
+								file={drawing.file}
+								title={drawing.title ?? undefined}
+								alt={drawing.alt ?? undefined}
 							/>
 						))}
 					</div>

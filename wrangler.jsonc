@@ -2,7 +2,9 @@
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"name": "drawings-pravylo",
 	"compatibility_date": "2026-11-30",
-	"compatibility_flags": ["nodejs_compat"],
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
 	"routes": [
 		{
 			"pattern": "drawings.pravylo.com",
@@ -15,8 +17,20 @@
 			"bucket_name": "drawings-pravylo"
 		}
 	],
+	"d1_databases": [
+		{
+			"binding": "DRAWINGS_DB",
+			"database_name": "drawings-pravylo",
+			"database_id": "137fef31-4d02-4383-a08e-d2027bf1be65",
+			"migrations_dir": "migrations"
+		}
+	],
 	"images": {
 		"binding": "IMAGES"
+	},
+	"vars": {
+		"TEAM_DOMAIN": "https://kozylove.cloudflareaccess.com",
+		"POLICY_AUD": "a1f1795736a3178ce60bed795182233410ae4fd2777c38e994650001bb83ce8f"
 	},
 	"observability": {
 		"enabled": true,

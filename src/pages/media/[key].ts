@@ -1,21 +1,13 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
 import { env } from 'cloudflare:workers';
+import { getDrawingByFile, slugify } from '../../lib/drawings';
 
 export const prerender = false;
 
 const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 const NO_INDEX_HEADER = 'noindex, nofollow';
 
-function buildDownloadFilename(author: string, title: string | undefined, fallbackFile: string): string {
-	const slugify = (value: string) =>
-		value
-			.normalize('NFKD')
-			.replace(/[\u0300-\u036f]/g, '')
-			.toLowerCase()
-			.replace(/[^a-z0-9]+/g, '-')
-			.replace(/^-+|-+$/g, '');
-
+function buildDownloadFilename(author: string, title: string | null, fallbackFile: string): string {
 	const parts = [slugify(author), title ? slugify(title) : ''].filter(Boolean);
 	if (parts.length === 0) {
 		return fallbackFile;
@@ -29,8 +21,7 @@ export const GET: APIRoute = async ({ params, request }) => {
 		return new Response('Not found', { status: 404 });
 	}
 
-	const drawings = await getCollection('drawings');
-	const drawing = drawings.find((entry) => entry.data.file === key);
+	const drawing = await getDrawingByFile(env.DRAWINGS_DB, key);
 	if (!drawing) {
 		return new Response('Not found', { status: 404 });
 	}
@@ -102,11 +93,7 @@ export const GET: APIRoute = async ({ params, request }) => {
 			headers.set('ETag', object.httpEtag);
 		}
 		if (isDownload) {
-			const filename = buildDownloadFilename(
-				drawing.data.author,
-				drawing.data.title,
-				drawing.data.file,
-			);
+			const filename = buildDownloadFilename(drawing.author, drawing.title, drawing.file);
 			headers.set('Content-Disposition', `attachment; filename="${filename}"`);
 		}
 
